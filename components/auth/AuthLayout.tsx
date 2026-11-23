@@ -15,23 +15,12 @@ type AuthLayoutProps = {
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      {/* Brand panel */}
+      {/* Brand panel: just the logo, so it fits whatever the app grows into */}
       <section
-        aria-label="Surge Smart Timesheet"
-        className="flex flex-col gap-5 bg-panel px-5 py-9 text-panel-foreground sm:px-9 lg:w-1/2 lg:p-9"
+        aria-label="Surge"
+        className="bg-panel px-5 py-9 text-panel-foreground sm:px-9 lg:w-1/2 lg:p-9"
       >
         <SurgeLogo className="text-3xl" />
-
-        <div className="flex max-w-lg flex-col gap-4 lg:my-auto">
-          <p className="font-display text-display-sm font-semibold lg:text-display-lg">
-            Smart Timesheet
-            {/* Lighter second line (Inter Tight 300) */}
-            <span className="block font-light">for the Surge team</span>
-          </p>
-          <p className="text-base leading-body text-panel-muted lg:text-lg">
-            Log your hours, track projects and submit timesheets in one place.
-          </p>
-        </div>
       </section>
 
       {/* Card column + footer */}
