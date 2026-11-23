@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   Surge Global design system
+
+   1. Brand palette    raw Surge colours      e.g. bg-brand-red, text-ink
+   2. Semantic tokens  what components use    e.g. bg-primary, text-foreground
+   3. Fonts, type sizes, radius and shadow
+   4. Base styles      page colours and keyboard focus outline
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Brand palette: the exact Surge colours.
+   Components should NOT use these directly. Use the semantic tokens in
+   section 2 instead, so a dark theme can be added later in one place.
+   Never use #FF0000 (it fails accessibility contrast).
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-brand-red: #e91d27; /* Primary action ONLY (one red button per screen) */
+  --color-brand-maroon: #680d11; /* Links */
+  --color-ink: #000000; /* Headings */
+  --color-ink-soft: #111111; /* Strong UI text */
+  --color-ink-control: #171717; /* Text inside inputs */
+  --color-text-body: #747474; /* Paragraphs, subtext, helper text (on white only) */
+  --color-text-muted: #a2a2a2; /* ONLY on surface-dark (fails contrast on white) */
+  --color-surface: #ffffff; /* Page and card background */
+  --color-surface-subtle: #fafafa; /* Light panel tint */
+  --color-surface-dark: #222222; /* Dark brand panel */
+  --color-border-hairline: #e4e4e4; /* Input borders, card outlines, dividers */
+  --color-tint-grey: #eeeeee; /* Subtle fills */
 }
 
+/* --------------------------------------------------------------------------
+   2. Semantic tokens (light theme).
+   Each token says WHAT a colour is for, and points at a brand colour.
+   To add dark mode later, copy this block into a `.dark { ... }` rule
+   and change only the values. No component code needs to change.
+   -------------------------------------------------------------------------- */
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-ink-soft);
+  --heading: var(--color-ink);
+
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink-soft);
+
+  /* The one red action per screen (e.g. the "Sign in" button) */
+  --primary: var(--color-brand-red);
+  --primary-foreground: var(--color-surface);
+
+  /* Quiet backgrounds and secondary (grey) text */
+  --muted: var(--color-surface-subtle);
+  --muted-foreground: var(--color-text-body);
+  --accent: var(--color-tint-grey); /* hover fill for neutral buttons */
+
+  --border: var(--color-border-hairline);
+  --input: var(--color-border-hairline); /* input border */
+  --input-foreground: var(--color-ink-control); /* text typed into inputs */
+  --ring: var(--color-ink); /* keyboard focus outline */
+
+  --link: var(--color-brand-maroon);
+  /* Error text. Red is reserved for the primary action, so errors use maroon. */
+  --destructive: var(--color-brand-maroon);
+
+  /* Dark brand panel (left side of the login page) */
+  --panel: var(--color-surface-dark);
+  --panel-foreground: var(--color-surface);
+  --panel-muted: var(--color-text-muted);
+}
+
+/* Turn the semantic tokens into Tailwind classes:
+   bg-background, text-foreground, bg-primary, text-muted-foreground,
+   border-border, text-link, bg-panel, and so on. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-heading: var(--heading);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+
+  /* 3a. Fonts. The --font-inter-tight and --font-instrument-sans variables
+     are created by next/font in app/layout.tsx.
+     font-display = headings (Inter Tight), font-sans = everything else. */
+  --font-display: var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-instrument-sans), Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* --------------------------------------------------------------------------
+   3b. Type sizes, radius and shadow
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Headings: text-display-sm (28px), text-display-md (36px), text-display-lg (44px) */
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 1.2;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 1.15;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.1;
+
+  /* Body text line height: leading-body */
+  --leading-body: 1.64;
+
+  /* rounded-control (buttons, inputs) and rounded-card (cards) */
+  --radius-control: 8px;
+  --radius-card: 10px;
+
+  /* The only shadow in the (flat) Surge style: shadow-card */
+  --shadow-card: 0 2px 5px rgb(0 0 0 / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   4. Base styles
+   -------------------------------------------------------------------------- */
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* A clearly visible 2px focus outline on every interactive element
+     (links, buttons, inputs) when using the keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
