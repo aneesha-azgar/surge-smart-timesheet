@@ -1,32 +1,28 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Inter_Tight } from "next/font/google";
+import { Inter_Tight, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-// Surge Global design system: Inter Tight for headings (300 / 600),
-// Instrument Sans for body, navigation, buttons and forms.
-// Note: Google Fonts' Instrument Sans starts at weight 400 - the workbook's
-// 300 weight is not available, so 400 is the lightest body weight used.
+// Headings font. Inter Tight is a variable font, so weights 300 and 600 are both available.
+// next/font downloads it at build time and serves it from our own site (no request to Google).
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
   subsets: ["latin"],
-  weight: ["300", "600"],
-  display: "swap",
 });
 
+// Font for everything else (body, labels, inputs, buttons).
+// Note: Instrument Sans only comes in weights 400-700 on Google Fonts.
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
 });
 
 export const metadata: Metadata = {
+  // Pages set their own title, e.g. "Sign in" becomes "Sign in | Surge Smart Timesheet".
   title: {
-    default: "Surge Smart Timesheets",
-    template: "%s · Surge Smart Timesheets",
+    default: "Surge Smart Timesheet",
+    template: "%s | Surge Smart Timesheet",
   },
-  description:
-    "Surge Global timesheet assistant: review suggested entries, submit your week and plan team availability.",
+  description: "Timesheets for the Surge Global team.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${interTight.variable} ${instrumentSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );
 }
