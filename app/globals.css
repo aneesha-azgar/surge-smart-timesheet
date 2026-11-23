@@ -1,246 +1,226 @@
 @import "tailwindcss";
 
-/*
- * Surge Global design tokens
- * Source of truth: "Surge Global Design System Reference.xlsx"
- * (sheets: Colours, Fonts, Headings, Text styles, Spacing and shape).
- *
- * Extensions (not in the workbook, added for an application UI and
- * documented in docs/DASHBOARDS.md): status colours (success / warning /
- * danger / info) and dashboard type sizes. Every text/background pair
- * below was checked for WCAG AA contrast.
- *
- * Contrast rules taken from the workbook notes:
- * - White on brand red is 4.50:1 - only for labels >= 16px (primary buttons).
- * - Body grey #747474 passes on #FFFFFF (4.67:1) but not on #FAFAFA (4.48:1)
- *   or #EEEEEE (4.03:1) - tinted surfaces use ink text instead.
- * - #FF0000 and #A2A2A2-on-white are flagged and intentionally not tokenised
- *   for light surfaces. #A2A2A2 is only used on the charcoal surface (6.2:1).
- */
+/* ==========================================================================
+   Surge Global design system
 
+   1. Brand palette    raw Surge colours      e.g. bg-brand-red, text-ink
+   2. Semantic tokens  what components use    e.g. bg-primary, text-foreground
+   3. Fonts, type sizes, radius and shadow
+   4. Base styles      page colours and keyboard focus outline
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Brand palette: the exact Surge colours.
+   Components should NOT use these directly. Use the semantic tokens in
+   section 2 instead, so a dark theme can be added later in one place.
+   Never use #FF0000 (it fails accessibility contrast).
+   -------------------------------------------------------------------------- */
 @theme {
-  /* Brand */
-  --color-brand-red: #e91d27;
-  --color-brand-red-strong: #c8161f; /* hover / pressed: 5.85:1 with white */
-  --color-brand-maroon: #680d11;
-  --color-brand-red-tint: #fdecec;
-
-  /* Ink & text */
-  --color-ink: #000000;
-  --color-ink-soft: #111111;
-  --color-ink-control: #171717;
-  --color-text-body: #747474;
-  --color-text-muted-on-dark: #a2a2a2;
-
-  /* Surfaces */
-  --color-surface: #ffffff;
-  --color-surface-subtle: #fafafa;
-  --color-surface-dark: #222222;
-  --color-hairline: #e4e4e4;
-  --color-tint: #eeeeee;
-
-  /* Status (extension) - text colour on its own tint, all >= 5.7:1 */
-  --color-success: #1b6b3a;
-  --color-success-tint: #e7f4ec;
-  --color-warning: #8a4a00;
-  --color-warning-tint: #fff2dd;
-  --color-danger: #680d11;
-  --color-danger-tint: #fdecec;
-  --color-info: #1e4e8c;
-  --color-info-tint: #e8f0fb;
-
-  /* Chart marks (non-text) */
-  --color-chart-ink: #222222;
-  --color-chart-plan: #b8b8b8;
-  --color-chart-track: #eeeeee;
-
-  /* Shape */
-  --radius-btn: 8px;
-  --radius-card: 10px;
-  --radius-panel: 12px;
-  --radius-pill: 100px;
-  --shadow-sm: 0 2px 5px 0 rgba(0, 0, 0, 0.1);
-  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.18), 0 2px 5px 0 rgba(0, 0, 0, 0.06);
-
-  /* Dashboard type scale (workbook headings adapted for a dense app) */
-  --text-page: 1.75rem;
-  --text-page--line-height: 2.125rem;
-  --text-section: 1.125rem;
-  --text-section--line-height: 1.5rem;
-  --text-kpi: 2rem;
-  --text-kpi--line-height: 2.375rem;
-  --text-ui: 0.875rem;
-  --text-ui--line-height: 1.5rem;
-
-  /* Motion */
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-enter: enter 260ms var(--ease-out-soft) both;
-  --animate-fade: fade 200ms ease-out both;
-  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --color-brand-red: #e91d27; /* Primary action ONLY (one red button per screen) */
+  --color-brand-maroon: #680d11; /* Links */
+  --color-ink: #000000; /* Headings */
+  --color-ink-soft: #111111; /* Strong UI text */
+  --color-ink-control: #171717; /* Text inside inputs */
+  --color-text-body: #747474; /* Paragraphs, subtext, helper text (on white only) */
+  --color-text-muted: #a2a2a2; /* ONLY on surface-dark (fails contrast on white) */
+  --color-surface: #ffffff; /* Page and card background */
+  --color-surface-subtle: #fafafa; /* Light panel tint */
+  --color-surface-dark: #222222; /* Dark brand panel */
+  --color-border-hairline: #e4e4e4; /* Input borders, card outlines, dividers */
+  --color-tint-grey: #eeeeee; /* Subtle fills */
 }
 
+/* --------------------------------------------------------------------------
+   2. Semantic tokens (light theme).
+   Each token says WHAT a colour is for, and points at a brand colour.
+   To add dark mode later, copy this block into a `.dark { ... }` rule
+   and change only the values. No component code needs to change.
+   -------------------------------------------------------------------------- */
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-ink-soft);
+  --heading: var(--color-ink);
+
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink-soft);
+
+  /* The one red action per screen (e.g. the "Sign in" button) */
+  --primary: var(--color-brand-red);
+  --primary-foreground: var(--color-surface);
+
+  /* Quiet backgrounds and secondary (grey) text */
+  --muted: var(--color-surface-subtle);
+  --muted-foreground: var(--color-text-body);
+  --accent: var(--color-tint-grey); /* hover fill for neutral buttons */
+
+  --border: var(--color-border-hairline);
+  --input: var(--color-border-hairline); /* input border */
+  --input-foreground: var(--color-ink-control); /* text typed into inputs */
+  --ring: var(--color-ink); /* keyboard focus outline */
+
+  --link: var(--color-brand-maroon);
+  /* Error text. Red is reserved for the primary action, so errors use maroon. */
+  --destructive: var(--color-brand-maroon);
+
+  /* Dark brand panel (left side of the login page) */
+  --panel: var(--color-surface-dark);
+  --panel-foreground: var(--color-surface);
+  --panel-muted: var(--color-text-muted);
+  /* Decorative brand accent for the panel's line art only (never for buttons) */
+  --panel-accent: var(--color-brand-red);
+}
+
+/* Turn the semantic tokens into Tailwind classes:
+   bg-background, text-foreground, bg-primary, text-muted-foreground,
+   border-border, text-link, bg-panel, and so on. */
 @theme inline {
-  --font-heading: var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-accent: var(--panel-accent);
+
+  /* 3a. Fonts. The --font-inter-tight and --font-instrument-sans variables
+     are created by next/font in app/layout.tsx.
+     font-display = headings (Inter Tight), font-sans = everything else. */
+  --font-display: var(--font-inter-tight), Helvetica, Arial, sans-serif;
   --font-sans: var(--font-instrument-sans), Helvetica, Arial, sans-serif;
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/* --------------------------------------------------------------------------
+   3b. Type sizes, radius and shadow
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Headings: text-display-sm (28px), text-display-md (36px), text-display-lg (44px) */
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 1.2;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 1.15;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.1;
+
+  /* Body text line height: leading-body */
+  --leading-body: 1.64;
+
+  /* rounded-control (buttons, inputs) and rounded-card (cards) */
+  --radius-control: 8px;
+  --radius-card: 10px;
+
+  /* The only shadow in the (flat) Surge style: shadow-card */
+  --shadow-card: 0 2px 5px rgb(0 0 0 / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   3c. Motion, inspired by surge.global (fade-up reveals, self-drawing lines).
+   Use with `motion-safe:`, e.g. `motion-safe:animate-fade-up`, so people who
+   turn on "reduce motion" on their device see the final state with no movement.
+   Every animation plays ONCE (the whole login sequence ends after ~3.5s):
+   moving content that lasts more than 5 seconds would need a pause button
+   (WCAG 2.2.2).
+   -------------------------------------------------------------------------- */
+@theme {
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.8s ease-out both;
+  /* Draws an SVG line from start to end (the path needs pathLength="1" and strokeDasharray="1 1") */
+  --animate-draw-line: draw-line 1.8s cubic-bezier(0.33, 1, 0.68, 1) both;
+  /* Small "pop" with a slight overshoot, for the square markers on the line */
+  --animate-pop-in: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  /* A short bright dash that runs along a line once */
+  --animate-surge-pulse: surge-pulse 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+  /* The soft red glow behind the line art */
+  --animate-glow-in: glow-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  to {
-    opacity: 1;
-    transform: none;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* With strokeDasharray="0.08 1.1" the dash starts just before the line and ends just after it,
+     so it is invisible before and after the run. */
+  @keyframes surge-pulse {
+    from {
+      stroke-dashoffset: 0.1;
+    }
+    to {
+      stroke-dashoffset: -1.02;
+    }
+  }
+
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+      transform: translate(10%, 10%) scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes shimmer {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
+/* --------------------------------------------------------------------------
+   4. Base styles
+   -------------------------------------------------------------------------- */
 @layer base {
-  html {
-    color-scheme: light;
-  }
-
   body {
-    background: var(--color-surface);
-    color: var(--color-ink-soft);
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5 {
-    font-family: var(--font-heading);
-    font-weight: 600;
-    color: var(--color-ink);
-    letter-spacing: -0.01em;
-  }
-
+  /* A clearly visible 2px focus outline on every interactive element
+     (links, buttons, inputs) when using the keyboard. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
-    border-radius: 4px;
-  }
-
-  ::selection {
-    background: var(--color-brand-red-tint);
-    color: var(--color-ink);
-  }
-}
-
-/* Native <dialog> with an accessible, interruptible open/close transition. */
-dialog.surge-dialog {
-  opacity: 0;
-  transform: translateY(8px) scale(0.985);
-  transition:
-    opacity 200ms ease-out,
-    transform 200ms var(--ease-out-soft),
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
-}
-dialog.surge-dialog[open] {
-  opacity: 1;
-  transform: none;
-}
-@starting-style {
-  dialog.surge-dialog[open] {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-}
-dialog.surge-dialog::backdrop {
-  background: rgba(17, 17, 17, 0);
-  transition:
-    background 200ms ease-out,
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
-}
-dialog.surge-dialog[open]::backdrop {
-  background: rgba(17, 17, 17, 0.42);
-}
-@starting-style {
-  dialog.surge-dialog[open]::backdrop {
-    background: rgba(17, 17, 17, 0);
-  }
-}
-
-/* Mobile navigation drawer (native <dialog>) slides in from the left. */
-dialog.surge-drawer {
-  transform: translateX(-100%);
-  transition:
-    transform 220ms var(--ease-out-soft),
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
-}
-dialog.surge-drawer[open] {
-  transform: none;
-}
-@starting-style {
-  dialog.surge-drawer[open] {
-    transform: translateX(-100%);
-  }
-}
-dialog.surge-drawer::backdrop {
-  background: rgba(17, 17, 17, 0.42);
-}
-
-/* Expanding regions (activity details) - animates height without measuring. */
-.surge-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 240ms var(--ease-out-soft);
-}
-.surge-collapse[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-.surge-collapse > * {
-  overflow: hidden;
-  min-height: 0;
-}
-
-/* Thin, quiet scrollbars for inner scroll areas. */
-.surge-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-hairline) transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-@media (forced-colors: active) {
-  .surge-bar {
-    forced-color-adjust: none;
-    background: CanvasText;
   }
 }
