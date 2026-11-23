@@ -22,7 +22,7 @@ import {
   rejectSuggestionAction,
   undoSuggestionAction,
 } from "@/lib/server/actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Callout } from "@/components/ui/feedback";
 import { ProjectLabel, SOURCE_META, SourceIcon } from "@/components/ui/identity";
 import { StatusBadge } from "@/components/ui/status-badge";

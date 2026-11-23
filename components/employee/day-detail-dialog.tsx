@@ -6,7 +6,7 @@ import { formatLongDate } from "@/lib/domain/dates";
 import { formatHours } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { ProjectLabel, SourceBadge } from "@/components/ui/identity";
 import { Callout } from "@/components/ui/feedback";
 import type { EntryDialogPayload } from "./entry-dialog";

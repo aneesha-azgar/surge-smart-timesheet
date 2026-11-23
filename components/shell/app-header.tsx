@@ -8,7 +8,7 @@ import type { HeaderData } from "@/lib/queries/views";
 import { formatLongDate, formatTimestamp, formatWeekRange } from "@/lib/domain/dates";
 import { markNotificationsReadAction, resetDemoDataAction, signOutDemoAction } from "@/lib/server/actions";
 import { Avatar } from "@/components/ui/identity";
-import { IconButton } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/LegacyButton";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/components/ui/cn";
 import { PAGE_TITLES, ROLE_LABEL } from "./nav";

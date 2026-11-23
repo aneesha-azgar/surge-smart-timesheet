@@ -10,7 +10,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/segmented";
 import { SOURCE_META } from "@/components/ui/identity";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/LegacyButton";
 import { cn } from "@/components/ui/cn";
 import { ActivitySuggestionCard } from "./activity-suggestion-card";
 import { useEmployeeActions } from "./employee-actions";

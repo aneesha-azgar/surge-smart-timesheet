@@ -7,7 +7,7 @@ import { formatShortDate, formatTimestamp, formatWeekday } from "@/lib/domain/da
 import { formatHours, formatHoursNumber } from "@/lib/domain/format";
 import { reviewTimesheetAction } from "@/lib/server/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Field, Textarea } from "@/components/ui/field";
 import { Callout } from "@/components/ui/feedback";
 import { Avatar, ProjectLabel, SourceBadge } from "@/components/ui/identity";

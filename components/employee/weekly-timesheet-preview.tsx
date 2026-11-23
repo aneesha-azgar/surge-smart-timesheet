@@ -6,7 +6,7 @@ import type { DaySummary } from "@/lib/domain/timesheet";
 import { formatDayMonth, formatShortDate, formatTimestamp, formatWeekRange, formatWeekday } from "@/lib/domain/dates";
 import { formatHours, formatHoursNumber, percent } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/LegacyButton";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Callout } from "@/components/ui/feedback";
 import { ProjectLabel, SourceBadge } from "@/components/ui/identity";
