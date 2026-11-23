@@ -66,6 +66,8 @@
   --panel: var(--color-surface-dark);
   --panel-foreground: var(--color-surface);
   --panel-muted: var(--color-text-muted);
+  /* Decorative brand accent for the panel's line art only (never for buttons) */
+  --panel-accent: var(--color-brand-red);
 }
 
 /* Turn the semantic tokens into Tailwind classes:
@@ -91,6 +93,7 @@
   --color-panel: var(--panel);
   --color-panel-foreground: var(--panel-foreground);
   --color-panel-muted: var(--panel-muted);
+  --color-panel-accent: var(--panel-accent);
 
   /* 3a. Fonts. The --font-inter-tight and --font-instrument-sans variables
      are created by next/font in app/layout.tsx.
@@ -120,6 +123,89 @@
 
   /* The only shadow in the (flat) Surge style: shadow-card */
   --shadow-card: 0 2px 5px rgb(0 0 0 / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   3c. Motion, inspired by surge.global (fade-up reveals, self-drawing lines).
+   Use with `motion-safe:`, e.g. `motion-safe:animate-fade-up`, so people who
+   turn on "reduce motion" on their device see the final state with no movement.
+   Every animation plays ONCE (the whole login sequence ends after ~3.5s):
+   moving content that lasts more than 5 seconds would need a pause button
+   (WCAG 2.2.2).
+   -------------------------------------------------------------------------- */
+@theme {
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.8s ease-out both;
+  /* Draws an SVG line from start to end (the path needs pathLength="1" and strokeDasharray="1 1") */
+  --animate-draw-line: draw-line 1.8s cubic-bezier(0.33, 1, 0.68, 1) both;
+  /* Small "pop" with a slight overshoot, for the square markers on the line */
+  --animate-pop-in: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  /* A short bright dash that runs along a line once */
+  --animate-surge-pulse: surge-pulse 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+  /* The soft red glow behind the line art */
+  --animate-glow-in: glow-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* With strokeDasharray="0.08 1.1" the dash starts just before the line and ends just after it,
+     so it is invisible before and after the run. */
+  @keyframes surge-pulse {
+    from {
+      stroke-dashoffset: 0.1;
+    }
+    to {
+      stroke-dashoffset: -1.02;
+    }
+  }
+
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+      transform: translate(10%, 10%) scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 /* --------------------------------------------------------------------------

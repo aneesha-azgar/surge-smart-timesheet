@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SurgeLineArt } from "@/components/brand/SurgeLineArt";
 import { SurgeLogo } from "@/components/brand/SurgeLogo";
 
 type AuthLayoutProps = {
@@ -15,18 +16,30 @@ type AuthLayoutProps = {
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      {/* Brand panel: just the logo, so it fits whatever the app grows into */}
+      {/* Brand panel: the logo plus decorative motion (see SurgeLineArt) */}
       <section
         aria-label="Surge"
-        className="bg-panel px-5 py-9 text-panel-foreground sm:px-9 lg:w-1/2 lg:p-9"
+        className="relative overflow-hidden bg-panel px-5 py-9 text-panel-foreground sm:px-9 lg:w-1/2 lg:p-9"
       >
-        <SurgeLogo className="text-3xl" />
+        {/* Soft red glow in the bottom-right corner (decorative) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-1/4 -bottom-1/2 aspect-square w-[120%] rounded-full bg-radial from-panel-accent/25 to-transparent to-70% motion-safe:animate-glow-in lg:-bottom-1/4"
+        />
+
+        {/* Self-drawing line art. Mobile: small, on the right of the header strip.
+            Desktop: full width along the bottom of the panel. */}
+        <SurgeLineArt className="pointer-events-none absolute right-0 bottom-0 h-full w-auto lg:h-auto lg:w-full" />
+
+        {/* `relative` keeps the logo on top of the decoration */}
+        <SurgeLogo className="relative text-3xl motion-safe:animate-fade-in" />
       </section>
 
       {/* Card column + footer */}
       <div className="flex flex-1 flex-col bg-background lg:w-1/2">
         <main className="flex flex-1 items-center justify-center px-5 py-9 sm:px-9">
-          <div className="w-full max-w-md rounded-card border border-border bg-card p-5 text-card-foreground sm:p-9">
+          {/* The card fades up into place on load, like the reveals on surge.global */}
+          <div className="w-full max-w-md rounded-card border border-border bg-card p-5 text-card-foreground sm:p-9 motion-safe:animate-fade-up">
             {children}
           </div>
         </main>
