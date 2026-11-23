@@ -8,7 +8,7 @@ import { formatHours, pluralise } from "@/lib/domain/format";
 import { LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
 import { submitTimesheetAction } from "@/lib/server/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Checkbox, Field, Textarea } from "@/components/ui/field";
 import { Callout } from "@/components/ui/feedback";
 import { ProjectLabel } from "@/components/ui/identity";

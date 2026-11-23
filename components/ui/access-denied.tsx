@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { ButtonLink } from "./button";
+import { ButtonLink } from "./LegacyButton";
 import { Card } from "./card";
 import { EmptyState } from "./feedback";
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { Button } from "./button";
+import { Button } from "./LegacyButton";
 import { cn } from "./cn";
 
 /**

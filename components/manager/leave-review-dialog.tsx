@@ -8,7 +8,7 @@ import { formatDays } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL } from "@/lib/domain/leave";
 import { decideLeaveAction } from "@/lib/server/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Field, Textarea } from "@/components/ui/field";
 import { Callout } from "@/components/ui/feedback";
 import { Avatar } from "@/components/ui/identity";

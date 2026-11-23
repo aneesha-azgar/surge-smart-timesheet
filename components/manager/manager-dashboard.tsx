@@ -7,7 +7,7 @@ import { greetingFor } from "@/lib/domain/clock";
 import { formatShortDate, formatTimestamp } from "@/lib/domain/dates";
 import { pluralise } from "@/lib/domain/format";
 import { LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/LegacyButton";
 import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Avatar } from "@/components/ui/identity";

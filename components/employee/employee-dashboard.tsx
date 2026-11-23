@@ -17,7 +17,7 @@ import type { EmployeeWorkspace } from "@/lib/queries/views";
 import { greetingFor } from "@/lib/domain/clock";
 import { formatShortDate } from "@/lib/domain/dates";
 import { formatHours, formatHoursNumber, percent, pluralise } from "@/lib/domain/format";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { StatCard } from "@/components/ui/stat-card";

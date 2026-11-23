@@ -7,7 +7,7 @@ import { formatShortDate, formatTime, weekDates } from "@/lib/domain/dates";
 import { formatHours } from "@/lib/domain/format";
 import { acceptSuggestionAction, deleteEntryAction, saveEntryAction } from "@/lib/server/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Callout } from "@/components/ui/feedback";
 import { SourceBadge } from "@/components/ui/identity";

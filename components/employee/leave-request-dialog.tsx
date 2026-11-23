@@ -9,7 +9,7 @@ import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
 import type { LeavePortion, LeaveType } from "@/lib/domain/types";
 import { requestLeaveAction } from "@/lib/server/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/LegacyButton";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Callout } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";

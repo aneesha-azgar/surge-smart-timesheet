@@ -9,7 +9,7 @@ import { formatDays } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL, type LeaveBalance } from "@/lib/domain/leave";
 import { presentLeaveStatus } from "@/lib/domain/workflow";
 import { cancelLeaveAction } from "@/lib/server/actions";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/LegacyButton";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmationDialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/feedback";
