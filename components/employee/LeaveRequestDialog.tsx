@@ -1,0 +1,166 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Info, UsersRound } from "lucide-react";
+import type { EmployeeWorkspace } from "@/lib/queries/views";
+import { daysBetweenInclusive, isValidISODate, isWeekend } from "@/lib/domain/dates";
+import { formatDays, pluralise } from "@/lib/domain/format";
+import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
+import type { LeavePortion, LeaveType } from "@/lib/domain/types";
+import { requestLeaveAction } from "@/lib/server/actions";
+import { Dialog } from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
+import { Alert } from "@/components/ui/Alert";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
+import { Callout } from "@/components/ui/Feedback";
+import { useToast } from "@/components/ui/Toast";
+
+export function LeaveRequestDialog({ open, onClose, data }: { open: boolean; onClose: () => void; data: EmployeeWorkspace }) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Request leave"
+      description={data.leave.approverName ? `Sent to ${data.leave.approverName} for approval.` : "Sent to your manager for approval."}
+    >
+      <LeaveForm data={data} onDone={onClose} />
+    </Dialog>
+  );
+}
+
+function LeaveForm({ data, onDone }: { data: EmployeeWorkspace; onDone: () => void }) {
+  const [type, setType] = useState<LeaveType>("annual");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [portion, setPortion] = useState<LeavePortion>("full");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const toast = useToast();
+
+  const end = endDate || startDate;
+  const validRange = isValidISODate(startDate) && isValidISODate(end) && end >= startDate;
+  const singleDay = validRange && startDate === end;
+  const effectivePortion = singleDay ? portion : "full";
+  // Preview only - the server recalculates with the employee's work pattern.
+  const workingDays = validRange ? daysBetweenInclusive(startDate, end).filter((d) => !isWeekend(d)).length : 0;
+  const requestedDays = effectivePortion === "full" ? workingDays : workingDays > 0 ? 0.5 : 0;
+  const balance = data.leave.balances.find((b) => b.type === type)!;
+  const clashes = validRange
+    ? Math.max(0, ...daysBetweenInclusive(startDate, end).map((d) => data.leave.teamAwayDates[d] ?? 0))
+    : 0;
+
+  const submit = () =>
+    startTransition(async () => {
+      setFormError(null);
+      const result = await requestLeaveAction({ type, startDate, endDate: end, portion: effectivePortion, reason });
+      if (result.ok) {
+        toast.show(result.message);
+        onDone();
+      } else {
+        setErrors(result.fieldErrors ?? {});
+        setFormError(result.fieldErrors ? null : result.error);
+      }
+    });
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      className="flex flex-col gap-4"
+    >
+      <Select id="leave-type" label="Leave type" error={errors.type} value={type} onChange={(e) => setType(e.target.value as LeaveType)}>
+        {data.leave.balances.map((b) => (
+          <option key={b.type} value={b.type}>
+            {LEAVE_TYPE_LABEL[b.type]} - {formatDays(b.available)} available
+          </option>
+        ))}
+      </Select>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Input
+          id="leave-start"
+          label="First day"
+          error={errors.startDate}
+          type="date"
+          min={type === "sick" ? undefined : data.today}
+          value={startDate}
+          onChange={(e) => {
+            setStartDate(e.target.value);
+            if (endDate && e.target.value > endDate) setEndDate(e.target.value);
+          }}
+        />
+        <Input
+          id="leave-end"
+          label="Last day"
+          error={errors.endDate}
+          type="date"
+          min={startDate || data.today}
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+        />
+      </div>
+      <Select
+        id="leave-portion"
+        label="Duration"
+        error={errors.portion}
+        hint={singleDay ? undefined : "Half days are available for single-day requests."}
+        value={effectivePortion}
+        disabled={!singleDay}
+        onChange={(e) => setPortion(e.target.value as LeavePortion)}
+      >
+        {(Object.keys(LEAVE_PORTION_LABEL) as LeavePortion[]).map((key) => (
+          <option key={key} value={key}>
+            {LEAVE_PORTION_LABEL[key]}
+          </option>
+        ))}
+      </Select>
+      <Textarea
+        id="leave-reason"
+        label="Note for your manager"
+        optional
+        error={errors.reason}
+        rows={2}
+        maxLength={300}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+      />
+
+      {validRange && (
+        <div className="flex flex-col gap-2" aria-live="polite">
+          <Callout tone="neutral" icon={<Info className="size-4" />}>
+            {requestedDays > 0 ? (
+              <>
+                {formatDays(requestedDays)} of {LEAVE_TYPE_LABEL[type].toLowerCase()}. About {formatDays(Math.max(0, balance.available - requestedDays))}{" "}
+                would remain.
+              </>
+            ) : (
+              "These dates fall on a weekend - choose working days."
+            )}
+          </Callout>
+          {clashes > 0 && (
+            <Callout tone="warning" icon={<UsersRound className="size-4" />}>
+              {pluralise(clashes, "teammate is", "teammates are")} already away or requesting leave on some of these dates. You can still
+              request - your manager will see the overlap.
+            </Callout>
+          )}
+        </div>
+      )}
+      {formError && <Alert>{formError}</Alert>}
+
+      <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
+        <Button size="md" variant="outline" onClick={onDone} disabled={pending}>
+          Cancel
+        </Button>
+        <Button size="md" variant="dark" type="submit" loading={pending} disabled={!validRange}>
+          Send request
+        </Button>
+      </div>
+    </form>
+  );
+}

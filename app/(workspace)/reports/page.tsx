@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getManagerWorkspace } from "@/lib/server/dal";
-import { AccessDenied } from "@/components/ui/access-denied";
-import { ReportsPage } from "@/components/manager/manager-pages";
+import { AccessDenied } from "@/components/ui/AccessDenied";
+import { ReportsPage } from "@/components/manager/ManagerPages";
 
 export const metadata: Metadata = { title: "Reports" };
 

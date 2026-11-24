@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { getHeader } from "@/lib/server/dal";
-import { AppShell } from "@/components/shell/app-shell";
-import { ShellSkeleton } from "@/components/shell/shell-skeleton";
-import { ToastProvider } from "@/components/ui/toast";
+import { AppShell } from "@/components/shell/AppShell";
+import { ShellSkeleton } from "@/components/shell/ShellSkeleton";
+import { ToastProvider } from "@/components/ui/Toast";
 
 /**
  * Authenticated workspace shared by the Employee and Project Manager
@@ -10,12 +10,16 @@ import { ToastProvider } from "@/components/ui/toast";
  * Cache Components), so the static skeleton is served instantly.
  */
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
+  // `surge-app` scopes the dashboard base styles (app/styles/dashboard.css),
+  // so shared pages such as /login keep their own styling.
   return (
-    <ToastProvider>
-      <Suspense fallback={<ShellSkeleton />}>
-        <Workspace>{children}</Workspace>
-      </Suspense>
-    </ToastProvider>
+    <div className="surge-app flex flex-1 flex-col">
+      <ToastProvider>
+        <Suspense fallback={<ShellSkeleton />}>
+          <Workspace>{children}</Workspace>
+        </Suspense>
+      </ToastProvider>
+    </div>
   );
 }
 

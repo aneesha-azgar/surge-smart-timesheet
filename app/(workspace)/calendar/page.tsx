@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getColleagueCalendar } from "@/lib/server/dal";
-import { PageHeader } from "@/components/ui/card";
-import { ColleagueCalendar } from "@/components/employee/colleague-calendar";
+import { PageHeader } from "@/components/ui/Card";
+import { ColleagueCalendar } from "@/components/employee/ColleagueCalendar";
 
 export const metadata: Metadata = { title: "Calendar" };
 

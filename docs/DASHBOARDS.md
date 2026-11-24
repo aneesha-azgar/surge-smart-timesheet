@@ -109,14 +109,16 @@ Replace the body of `resolveSessionUser()` in `lib/auth/session.ts` with the ide
 
 ## 5. Design system mapping
 
-Source of truth: *Surge Global Design System Reference.xlsx*. Tokens are in `app/globals.css` (`@theme`).
+Source of truth: *Surge Global Design System Reference.xlsx*. The dashboards use the **shared design system from the login workstream** (`app/globals.css`): the brand palette, the semantic tokens (`bg-primary`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-card`, `bg-muted`, `bg-accent`, `bg-panel`, `text-destructive` …), the fonts and the shared components (`Button`, `Input`, `Alert`, `Spinner`, `SurgeLogo`). Dashboard-only additions live in `app/styles/dashboard.css` (imported by `globals.css`); its base styles are scoped to `.surge-app`, so the login page is unaffected.
 
 | Workbook | Implementation |
 | --- | --- |
-| Brand red `#E91D27`, maroon `#680D11`, ink `#000`/`#111`, body grey `#747474`, surfaces `#FFF`/`#FAFAFA`/`#222`, hairline `#E4E4E4`, tint `#EEE` | `--color-*` tokens |
-| Inter Tight 300/600 (headings), Instrument Sans (body/UI) | `next/font/google` in `app/layout.tsx` |
+| Brand red `#E91D27`, maroon `#680D11`, ink `#000`/`#111`, body grey `#747474`, surfaces `#FFF`/`#FAFAFA`/`#222`, hairline `#E4E4E4`, tint `#EEE` | Shared brand palette + semantic tokens |
+| Inter Tight 300/600 (headings), Instrument Sans (body/UI) | `font-display` / `font-sans` via `next/font/google` in `app/layout.tsx` |
 | Spacing 4 / 8 / 12 / 16 / 20 / 36 px | Tailwind 4 px scale (`1 2 3 4 5 9`) |
-| Radius 8 / 10 / 12 / 100 px; `shadow-sm` | `rounded-btn/card/panel/pill`, `shadow-sm` |
+| Radius 8 / 10 / 12 / 100 px; subtle shadow | `rounded-control/card` (shared), `rounded-panel/pill` (dashboard), `shadow-card` (shared) |
+
+Shared components extended for the dashboards (backward compatible, so the login page renders exactly as before): `Button` gained `dark`, `ghost` and `danger` variants, `md`/`sm` sizes (default stays the 48 px full-width `block`), and a `buttonClasses()` helper; `Input` gained optional `hint` and `optional`. New companions follow the same API: `ButtonLink`, `IconButton`, `Select`, `Textarea`, `Checkbox`. The navigation sidebar uses the same dark brand panel (`bg-panel`) and `SurgeLogo` as the sign-in page.
 
 Decisions taken from the workbook's contrast notes:
 
@@ -125,7 +127,7 @@ Decisions taken from the workbook's contrast notes:
 - `#FF0000` and `#A2A2A2`-on-white are not used. `#A2A2A2` appears only on charcoal (6.2:1).
 - **Instrument Sans has no 300 weight on Google Fonts** (only 400–700), so 400 is the lightest body weight.
 
-**Extensions** (not in the workbook, needed for an application UI): status colours (success `#1B6B3A`, warning `#8A4A00`, danger = brand maroon, info `#1E4E8C`, each on its own tint, all ≥ 5.7:1), dashboard type sizes, and chart mark colours. Status is never shown by colour alone: every badge has an icon and a text label.
+**Extensions** in `app/styles/dashboard.css` (not in the workbook, needed for an application UI): status colours (success `#1B6B3A`, warning `#8A4A00`, destructive = brand maroon, info `#1E4E8C`, each on its own tint, all ≥ 5.7:1), dashboard type sizes, and chart mark colours. Status is never shown by colour alone: every badge has an icon and a text label.
 
 Motion: CSS only (no animation library). Page and card entry runs 200–300 ms, KPI cards are staggered, progress bars animate on change, the sidebar collapses smoothly, the active-nav indicator scales, details expand, native `<dialog>` open/close transitions are used, and skeletons shimmer subtly. Everything is disabled under `prefers-reduced-motion`.
 

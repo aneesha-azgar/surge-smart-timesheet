@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getEmployeeWorkspace } from "@/lib/server/dal";
-import { LeavePage } from "@/components/employee/employee-pages";
+import { LeavePage } from "@/components/employee/EmployeePages";
 
 export const metadata: Metadata = { title: "Leave" };
 
