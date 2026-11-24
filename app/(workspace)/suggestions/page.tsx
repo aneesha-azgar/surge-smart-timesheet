@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getEmployeeWorkspace } from "@/lib/server/dal";
-import { SuggestionsPage } from "@/components/employee/employee-pages";
+import { SuggestionsPage } from "@/components/employee/EmployeePages";
 
 export const metadata: Metadata = { title: "Suggested activities" };
 

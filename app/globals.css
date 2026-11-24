@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Extra tokens and scoped styles for the application dashboards. */
+@import "./styles/dashboard.css";
 
 /* ==========================================================================
    Surge Global design system

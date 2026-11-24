@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { EyeOff, FlaskConical, GitBranch, ShieldCheck } from "lucide-react";
 import { getEmployeeWorkspace, getSessionUser, getWorkflowConfig } from "@/lib/server/dal";
-import { Card, CardHeader, PageHeader } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { SettingsPanel } from "@/components/employee/employee-pages";
+import { Card, CardHeader, PageHeader } from "@/components/ui/Card";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SettingsPanel } from "@/components/employee/EmployeePages";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -18,21 +18,21 @@ export default async function Page() {
 
         <Card aria-labelledby="privacy-title">
           <CardHeader id="privacy-title" icon={<EyeOff className="size-4" />} title="Who can see your time" />
-          <ul className="space-y-3 p-5 pt-4 text-sm text-ink-soft">
+          <ul className="space-y-3 p-5 pt-4 text-sm text-foreground">
             <li>
-              <span className="font-medium text-ink">Drafts are private.</span> Suggestions and draft entries are visible only to you until you
+              <span className="font-medium text-heading">Drafts are private.</span> Suggestions and draft entries are visible only to you until you
               submit your week.
             </li>
             <li>
-              <span className="font-medium text-ink">Project-scoped review.</span> Each project manager sees only the hours you logged on
+              <span className="font-medium text-heading">Project-scoped review.</span> Each project manager sees only the hours you logged on
               their project. HR may see your full week.
             </li>
             <li>
-              <span className="font-medium text-ink">No automatic decisions.</span> Activity data is a memory aid. It is never used to judge
+              <span className="font-medium text-heading">No automatic decisions.</span> Activity data is a memory aid. It is never used to judge
               performance or submit time on your behalf.
             </li>
             <li>
-              <span className="font-medium text-ink">Minimal data.</span> Only metadata is read: meeting times, issue status changes and commit
+              <span className="font-medium text-heading">Minimal data.</span> Only metadata is read: meeting times, issue status changes and commit
               timestamps - never email bodies, code or diffs.
             </li>
           </ul>
@@ -45,26 +45,26 @@ export default async function Page() {
             title="Approval workflow"
             description="Business rules still being confirmed with Surge Global are marked."
           />
-          <dl className="divide-y divide-hairline px-5 pb-2 text-sm">
+          <dl className="divide-y divide-border px-5 pb-2 text-sm">
             <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-ink-soft">Timesheet submission</dt>
-              <dd className="text-right font-medium text-ink">Manual, by the employee</dd>
+              <dt className="text-foreground">Timesheet submission</dt>
+              <dd className="text-right font-medium text-heading">Manual, by the employee</dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-ink-soft">First review</dt>
-              <dd className="text-right font-medium text-ink">Each project manager, for their project</dd>
+              <dt className="text-foreground">First review</dt>
+              <dd className="text-right font-medium text-heading">Each project manager, for their project</dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <dt className="text-ink-soft">HR final review</dt>
+              <dt className="text-foreground">HR final review</dt>
               <dd className="flex items-center gap-2">
-                <span className="font-medium text-ink">{workflow.hrFinalReview ? "On" : "Off"}</span>
+                <span className="font-medium text-heading">{workflow.hrFinalReview ? "On" : "Off"}</span>
                 <StatusBadge size="sm" tone="warning" label="Pending client confirmation" />
               </dd>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <dt className="text-ink-soft">Leave approval</dt>
+              <dt className="text-foreground">Leave approval</dt>
               <dd className="flex items-center gap-2">
-                <span className="font-medium text-ink">Reporting manager</span>
+                <span className="font-medium text-heading">Reporting manager</span>
                 <StatusBadge size="sm" tone="warning" label="Assumption" />
               </dd>
             </div>
@@ -74,7 +74,7 @@ export default async function Page() {
         {user.isDemo && (
           <Card aria-labelledby="demo-title">
             <CardHeader id="demo-title" icon={<FlaskConical className="size-4" />} title="Demo environment" />
-            <div className="space-y-3 p-5 pt-4 text-sm text-ink-soft">
+            <div className="space-y-3 p-5 pt-4 text-sm text-foreground">
               <p>
                 You are using sample data with a simulated date. Outlook, Jira and GitHub connections are simulated; no external
                 service is contacted.

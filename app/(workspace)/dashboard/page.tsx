@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getEmployeeWorkspace, getManagerWorkspace, getSessionUser } from "@/lib/server/dal";
-import { EmployeeDashboard } from "@/components/employee/employee-dashboard";
-import { ManagerDashboard } from "@/components/manager/manager-dashboard";
+import { EmployeeDashboard } from "@/components/employee/EmployeeDashboard";
+import { ManagerDashboard } from "@/components/manager/ManagerDashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 

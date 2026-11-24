@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Dashboard extensions to the shared Surge design system
+
+   The brand palette, semantic tokens (bg-primary, text-foreground,
+   border-border, bg-panel …), fonts, radii and the card shadow all come from
+   app/globals.css. This file only ADDS what the application dashboards need
+   and scopes its base styles to `.surge-app`, so the login page is unaffected.
+
+   Every text/background pair below was checked for WCAG AA contrast.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Extra tokens
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Status colours: text colour on its own tint, all >= 5.7:1. Status is
+     always shown with an icon and a label too, never by colour alone. */
+  --color-success: #1b6b3a;
+  --color-success-tint: #e7f4ec;
+  --color-warning: #8a4a00;
+  --color-warning-tint: #fff2dd;
+  --color-info: #1e4e8c;
+  --color-info-tint: #e8f0fb;
+  /* Tint that pairs with --destructive (brand maroon): 11.1:1 */
+  --color-destructive-tint: #fdecec;
+
+  /* Chart marks (non-text): recorded bars, planned markers, empty tracks */
+  --color-chart-ink: #222222;
+  --color-chart-plan: #b8b8b8;
+  --color-chart-track: #eeeeee;
+
+  /* Workbook radius-xl (large containers, dialogs) and radius-pill (chips) */
+  --radius-panel: 12px;
+  --radius-pill: 100px;
+  /* Floating layers only (dialogs, menus, toasts) */
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 5px 0 rgb(0 0 0 / 0.06);
+
+  /* Dense dashboard type sizes (the workbook's marketing sizes, scaled down) */
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-kpi: 2rem;
+  --text-kpi--line-height: 2.375rem;
+
+  /* Short, functional motion (200-300 ms) for an application UI */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-enter: enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 200ms ease-out both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Base styles for the application area only
+   -------------------------------------------------------------------------- */
+.surge-app {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.surge-app :where(h1, h2, h3, h4, h5) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--heading);
+  letter-spacing: -0.01em;
+}
+
+.surge-app ::selection {
+  background: var(--color-destructive-tint);
+  color: var(--heading);
+}
+
+/* The global focus ring is ink-coloured; on the dark navigation panel it
+   must switch to white to stay visible. */
+.surge-on-panel :focus-visible {
+  outline-color: var(--panel-foreground);
+}
+
+/* --------------------------------------------------------------------------
+   3. Component styles
+   -------------------------------------------------------------------------- */
+
+/* Native <dialog> with an accessible, interruptible open/close transition. */
+dialog.surge-dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms var(--ease-out-soft),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+dialog.surge-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  dialog.surge-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+dialog.surge-dialog::backdrop {
+  background: rgb(17 17 17 / 0);
+  transition:
+    background 200ms ease-out,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+dialog.surge-dialog[open]::backdrop {
+  background: rgb(17 17 17 / 0.42);
+}
+@starting-style {
+  dialog.surge-dialog[open]::backdrop {
+    background: rgb(17 17 17 / 0);
+  }
+}
+
+/* Mobile navigation drawer (native <dialog>) slides in from the left. */
+dialog.surge-drawer {
+  transform: translateX(-100%);
+  transition:
+    transform 220ms var(--ease-out-soft),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+dialog.surge-drawer[open] {
+  transform: none;
+}
+@starting-style {
+  dialog.surge-drawer[open] {
+    transform: translateX(-100%);
+  }
+}
+dialog.surge-drawer::backdrop {
+  background: rgb(17 17 17 / 0.42);
+}
+
+/* Expanding regions (activity details): animates height without measuring. */
+.surge-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-out-soft);
+}
+.surge-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.surge-collapse > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Thin, quiet scrollbars for inner scroll areas. */
+.surge-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* --------------------------------------------------------------------------
+   4. Accessibility preferences
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .surge-app *,
+  .surge-app *::before,
+  .surge-app *::after,
+  .surge-app::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .surge-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
