@@ -1,3 +1,22 @@
+# Surge Global Smart Timesheets
+
+Timesheet assistant: connected workplace activity becomes **suggested** entries that employees review, correct and submit themselves. Managers then see role- and project-scoped hours, leave and team capacity.
+
+## Home dashboards (feature/home-dashboard)
+
+```bash
+npm install
+npm run dev        # open http://localhost:3000/demo and pick a demo persona
+npm test           # unit tests (Vitest)
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Employee and Project Manager dashboards, the shared shell, demo data and workflows are documented in [docs/DASHBOARDS.md](docs/DASHBOARDS.md), including what is functional and what is simulated, the security model, design-system mapping and open client decisions.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

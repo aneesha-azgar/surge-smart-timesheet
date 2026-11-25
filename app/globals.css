@@ -1,26 +1,228 @@
 @import "tailwindcss";
+/* Extra tokens and scoped styles for the application dashboards. */
+@import "./styles/dashboard.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   Surge Global design system
+
+   1. Brand palette    raw Surge colours      e.g. bg-brand-red, text-ink
+   2. Semantic tokens  what components use    e.g. bg-primary, text-foreground
+   3. Fonts, type sizes, radius and shadow
+   4. Base styles      page colours and keyboard focus outline
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Brand palette: the exact Surge colours.
+   Components should NOT use these directly. Use the semantic tokens in
+   section 2 instead, so a dark theme can be added later in one place.
+   Never use #FF0000 (it fails accessibility contrast).
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-brand-red: #e91d27; /* Primary action ONLY (one red button per screen) */
+  --color-brand-maroon: #680d11; /* Links */
+  --color-ink: #000000; /* Headings */
+  --color-ink-soft: #111111; /* Strong UI text */
+  --color-ink-control: #171717; /* Text inside inputs */
+  --color-text-body: #747474; /* Paragraphs, subtext, helper text (on white only) */
+  --color-text-muted: #a2a2a2; /* ONLY on surface-dark (fails contrast on white) */
+  --color-surface: #ffffff; /* Page and card background */
+  --color-surface-subtle: #fafafa; /* Light panel tint */
+  --color-surface-dark: #222222; /* Dark brand panel */
+  --color-border-hairline: #e4e4e4; /* Input borders, card outlines, dividers */
+  --color-tint-grey: #eeeeee; /* Subtle fills */
 }
 
+/* --------------------------------------------------------------------------
+   2. Semantic tokens (light theme).
+   Each token says WHAT a colour is for, and points at a brand colour.
+   To add dark mode later, copy this block into a `.dark { ... }` rule
+   and change only the values. No component code needs to change.
+   -------------------------------------------------------------------------- */
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-ink-soft);
+  --heading: var(--color-ink);
+
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink-soft);
+
+  /* The one red action per screen (e.g. the "Sign in" button) */
+  --primary: var(--color-brand-red);
+  --primary-foreground: var(--color-surface);
+
+  /* Quiet backgrounds and secondary (grey) text */
+  --muted: var(--color-surface-subtle);
+  --muted-foreground: var(--color-text-body);
+  --accent: var(--color-tint-grey); /* hover fill for neutral buttons */
+
+  --border: var(--color-border-hairline);
+  --input: var(--color-border-hairline); /* input border */
+  --input-foreground: var(--color-ink-control); /* text typed into inputs */
+  --ring: var(--color-ink); /* keyboard focus outline */
+
+  --link: var(--color-brand-maroon);
+  /* Error text. Red is reserved for the primary action, so errors use maroon. */
+  --destructive: var(--color-brand-maroon);
+
+  /* Dark brand panel (left side of the login page) */
+  --panel: var(--color-surface-dark);
+  --panel-foreground: var(--color-surface);
+  --panel-muted: var(--color-text-muted);
+  /* Decorative brand accent for the panel's line art only (never for buttons) */
+  --panel-accent: var(--color-brand-red);
+}
+
+/* Turn the semantic tokens into Tailwind classes:
+   bg-background, text-foreground, bg-primary, text-muted-foreground,
+   border-border, text-link, bg-panel, and so on. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-heading: var(--heading);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-foreground: var(--input-foreground);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-accent: var(--panel-accent);
+
+  /* 3a. Fonts. The --font-inter-tight and --font-instrument-sans variables
+     are created by next/font in app/layout.tsx.
+     font-display = headings (Inter Tight), font-sans = everything else. */
+  --font-display: var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-instrument-sans), Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* --------------------------------------------------------------------------
+   3b. Type sizes, radius and shadow
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Headings: text-display-sm (28px), text-display-md (36px), text-display-lg (44px) */
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 1.2;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 1.15;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.1;
+
+  /* Body text line height: leading-body */
+  --leading-body: 1.64;
+
+  /* rounded-control (buttons, inputs) and rounded-card (cards) */
+  --radius-control: 8px;
+  --radius-card: 10px;
+
+  /* The only shadow in the (flat) Surge style: shadow-card */
+  --shadow-card: 0 2px 5px rgb(0 0 0 / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   3c. Motion, inspired by surge.global (fade-up reveals, self-drawing lines).
+   Use with `motion-safe:`, e.g. `motion-safe:animate-fade-up`, so people who
+   turn on "reduce motion" on their device see the final state with no movement.
+   Every animation plays ONCE (the whole login sequence ends after ~3.5s):
+   moving content that lasts more than 5 seconds would need a pause button
+   (WCAG 2.2.2).
+   -------------------------------------------------------------------------- */
+@theme {
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.8s ease-out both;
+  /* Draws an SVG line from start to end (the path needs pathLength="1" and strokeDasharray="1 1") */
+  --animate-draw-line: draw-line 1.8s cubic-bezier(0.33, 1, 0.68, 1) both;
+  /* Small "pop" with a slight overshoot, for the square markers on the line */
+  --animate-pop-in: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  /* A short bright dash that runs along a line once */
+  --animate-surge-pulse: surge-pulse 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+  /* The soft red glow behind the line art */
+  --animate-glow-in: glow-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* With strokeDasharray="0.08 1.1" the dash starts just before the line and ends just after it,
+     so it is invisible before and after the run. */
+  @keyframes surge-pulse {
+    from {
+      stroke-dashoffset: 0.1;
+    }
+    to {
+      stroke-dashoffset: -1.02;
+    }
+  }
+
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+      transform: translate(10%, 10%) scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --------------------------------------------------------------------------
+   4. Base styles
+   -------------------------------------------------------------------------- */
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  /* A clearly visible 2px focus outline on every interactive element
+     (links, buttons, inputs) when using the keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
