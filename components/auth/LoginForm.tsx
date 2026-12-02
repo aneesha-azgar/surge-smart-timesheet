@@ -1,7 +1,9 @@
-"use client"; // Runs in the browser: it uses state, events and timers.
+"use client"; // Runs in the browser: it uses state and events.
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
+import { signInWithEmailAction, signInWithMicrosoftAction } from "@/lib/server/auth-actions";
 import { MicrosoftSignInButton } from "./MicrosoftSignInButton";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -13,24 +15,15 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
    Settings and helpers
    ------------------------------------------------------------------------ */
 
-// The ONLY message we show when email sign-in fails.
-// It must never reveal whether the email address exists.
-const GENERIC_LOGIN_ERROR = "Incorrect email or password.";
+// Shown when the server can't be reached at all (for example, no internet connection).
+const CONNECTION_ERROR = "Something went wrong. Please check your connection and try again.";
 
-// Simple "something@something.something" check. The server will validate again later.
+// Simple "something@something.something" check. The server checks again.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// How long the fake "submitting" state lasts.
-const SIMULATED_DELAY_MS = 1000;
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 type Credentials = { email: string; password: string };
 type FieldErrors = { email?: string; password?: string };
-// Which sign-in is running right now (null = nothing is running).
-type PendingAction = "microsoft" | "email" | null;
+type SignInMethod = "microsoft" | "email";
 
 /** Client-side checks. Returns an error message for each field that is wrong. */
 function validate({ email, password }: Credentials): FieldErrors {
@@ -50,28 +43,6 @@ function validate({ email, password }: Credentials): FieldErrors {
 }
 
 /* ------------------------------------------------------------------------
-   Placeholder sign-in handlers (no real authentication yet)
-   ------------------------------------------------------------------------ */
-
-async function signInWithMicrosoft(): Promise<void> {
-  // TODO: connect Auth.js — call signIn("microsoft-entra-id") here.
-  // Auth.js will redirect the user to Microsoft and back, so nothing else is needed.
-  await wait(SIMULATED_DELAY_MS);
-}
-
-async function signInWithEmail(credentials: Credentials): Promise<{ ok: boolean }> {
-  // TODO: connect Auth.js — call signIn("credentials", { ...credentials, redirect: false })
-  // and return { ok: true } on success (then redirect to the dashboard).
-  // Only accounts created by an admin can sign in this way. There is no public sign-up.
-  void credentials; // not used until Auth.js is connected
-  await wait(SIMULATED_DELAY_MS);
-
-  // No real accounts exist yet, so every attempt "fails".
-  // This lets us preview the generic error message.
-  return { ok: false };
-}
-
-/* ------------------------------------------------------------------------
    Component
    ------------------------------------------------------------------------ */
 
@@ -83,32 +54,55 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  // Microsoft errors appear under the Microsoft button, email errors under the form.
+  const [microsoftError, setMicrosoftError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [pending, setPending] = useState<PendingAction>(null);
+
+  // isBusy stays true until the sign-in fails or the next page has loaded.
+  const [isBusy, startTransition] = useTransition();
+  const [method, setMethod] = useState<SignInMethod | null>(null);
+  const pending = isBusy ? method : null;
 
   // Used to move the cursor to the first field with an error.
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
-  const isBusy = pending !== null;
+  /**
+   * Runs one of the sign-in Server Actions. When it works, the server redirects to the
+   * next page. The code after `await` only runs when sign-in failed.
+   */
+  function startSignIn(
+    nextMethod: SignInMethod,
+    action: () => Promise<{ error: string }>,
+    showError: (message: string) => void,
+  ) {
+    setMethod(nextMethod);
+    startTransition(async () => {
+      try {
+        const failure = await action();
+        showError(failure.error);
+      } catch (error) {
+        setPassword(""); // Next.js may keep this page in memory, so don't leave a password in it
+        unstable_rethrow(error); // a redirect is how Next.js reports success: let it continue
+        showError(CONNECTION_ERROR);
+      }
+    });
+  }
 
-  async function handleMicrosoftClick() {
+  function handleMicrosoftClick() {
     if (isBusy) return;
+    setMicrosoftError(null);
     setFormError(null);
-    setPending("microsoft");
-    try {
-      await signInWithMicrosoft();
-    } finally {
-      setPending(null);
-    }
+    startSignIn("microsoft", signInWithMicrosoftAction, setMicrosoftError);
   }
 
   // Runs when the "Sign in" button is clicked OR Enter is pressed in a field.
-  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); // stop the browser from reloading the page
     if (isBusy) return;
 
-    // Hide the old error first, so screen readers announce it again if it comes back.
+    // Hide the old errors first, so screen readers announce them again if they come back.
+    setMicrosoftError(null);
     setFormError(null);
 
     const credentials = { email: email.trim(), password };
@@ -124,15 +118,7 @@ export function LoginForm() {
       return;
     }
 
-    setPending("email");
-    try {
-      const result = await signInWithEmail(credentials);
-      if (!result.ok) {
-        setFormError(GENERIC_LOGIN_ERROR);
-      }
-    } finally {
-      setPending(null);
-    }
+    startSignIn("email", () => signInWithEmailAction(credentials), setFormError);
   }
 
   return (
@@ -142,6 +128,7 @@ export function LoginForm() {
         loading={pending === "microsoft"}
         disabled={isBusy}
       />
+      {microsoftError && <Alert>{microsoftError}</Alert>}
 
       <Divider label="or sign in with email" />
 
