@@ -1,12 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { demoTimestamp, getCurrentWeekStart, getToday } from "../domain/clock";
 import { hoursToMinutes } from "../domain/format";
 import type { ActionResult, ActivitySource, SessionUser } from "../domain/types";
-import { DEMO_PERSONA_COOKIE, getCurrentUser, isDemoModeEnabled, isDemoPersona } from "../auth/session";
+import { isDemoModeEnabled } from "../auth/demo-mode";
+import { getCurrentUser } from "../auth/session";
 import { getDatabase, resetDatabase } from "../data/store";
 import {
   acceptSuggestion,
@@ -202,26 +201,7 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
   return run((ctx) => markNotificationsRead(ctx));
 }
 
-/* ---------- Demo-only session controls ---------- */
-
-export async function chooseDemoPersonaAction(formData: FormData): Promise<void> {
-  if (!isDemoModeEnabled()) redirect("/login");
-  const accountId = formData.get("accountId");
-  if (typeof accountId !== "string" || !isDemoPersona(accountId)) redirect("/demo");
-  (await cookies()).set(DEMO_PERSONA_COOKIE, accountId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  });
-  redirect("/dashboard");
-}
-
-export async function signOutDemoAction(): Promise<void> {
-  (await cookies()).delete(DEMO_PERSONA_COOKIE);
-  redirect(isDemoModeEnabled() ? "/demo" : "/login");
-}
+/* ---------- Demo data ---------- */
 
 export async function resetDemoDataAction(): Promise<ActionResult> {
   if (!isDemoModeEnabled()) return { ok: false, error: "Demo mode is not enabled." };
