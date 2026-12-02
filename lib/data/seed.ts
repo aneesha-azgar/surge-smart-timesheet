@@ -35,6 +35,7 @@ const employees: Employee[] = [
   {
     id: "emp-kavindi",
     name: "Kavindi Perera",
+    email: "kavindi.perera@surge.demo",
     title: "Software Engineer",
     department: "Engineering",
     employmentType: "permanent",
@@ -44,6 +45,7 @@ const employees: Employee[] = [
   {
     id: "emp-ruwan",
     name: "Ruwan Jayasinghe",
+    email: "ruwan.jayasinghe@surge.demo",
     title: "Project Manager",
     department: "Delivery",
     employmentType: "permanent",
@@ -53,6 +55,7 @@ const employees: Employee[] = [
   {
     id: "emp-shalini",
     name: "Shalini De Mel",
+    email: "shalini.de.mel@surge.demo",
     title: "Senior Project Manager",
     department: "Delivery",
     employmentType: "permanent",
@@ -62,6 +65,7 @@ const employees: Employee[] = [
   {
     id: "emp-dilan",
     name: "Dilan Wickramasinghe",
+    email: "dilan.wickramasinghe@surge.demo",
     title: "Senior Software Engineer",
     department: "Engineering",
     employmentType: "permanent",
@@ -71,6 +75,7 @@ const employees: Employee[] = [
   {
     id: "emp-ishara",
     name: "Ishara Fernando",
+    email: "ishara.fernando@surge.demo",
     title: "QA Engineer",
     department: "Quality",
     employmentType: "permanent",
@@ -80,6 +85,7 @@ const employees: Employee[] = [
   {
     id: "emp-tharindu",
     name: "Tharindu Silva",
+    email: "tharindu.silva@surge.demo",
     title: "Mobile Engineer",
     department: "Engineering",
     employmentType: "permanent",
@@ -89,6 +95,7 @@ const employees: Employee[] = [
   {
     id: "emp-amaya",
     name: "Amaya Gunawardena",
+    email: "amaya.gunawardena@surge.demo",
     title: "UI/UX Designer",
     department: "Design",
     employmentType: "permanent",
@@ -98,6 +105,7 @@ const employees: Employee[] = [
   {
     id: "emp-sahan",
     name: "Sahan Rathnayake",
+    email: "sahan.rathnayake@surge.demo",
     title: "Data Engineer (Contract)",
     department: "Engineering",
     employmentType: "contract",
