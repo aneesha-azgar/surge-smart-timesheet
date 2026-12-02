@@ -52,7 +52,7 @@ Account menu → **Reset demo data** restores the starting state.
 | Leave decisions by the reporting manager (decline needs a reason) | **Functional** |
 | In-app notifications and reminders | **Functional** (no email is sent) |
 | Outlook, Jira and GitHub activity | **Simulated.** Deterministic sample metadata; no external calls |
-| Sign-in | **Demo persona picker only.** See section 4 |
+| Sign-in | **Functional** through Auth.js: Microsoft Entra ID, plus a demo persona picker and demo passwords in demo mode. See section 4 |
 | Persistence | **In-memory demo store.** Resets on server restart |
 | Date | **Simulated:** Friday 27 Nov 2026 (`lib/domain/clock.ts`) |
 
@@ -66,13 +66,18 @@ app/(workspace)/…           Routes. Server Components read data through the DA
   dashboard/page.tsx        Role-aware home: Employee or Project Manager
 lib/domain/                 Pure TypeScript: types, dates, timesheet maths, workflow, leave, team capacity
 lib/auth/permissions.ts     Role + project-scope rules (single source of truth)
-lib/auth/session.ts         Session boundary. INTEGRATION POINT for real sign-in
+auth.ts                     Auth.js: sign-in methods and what the session cookie holds
+proxy.ts                    Convenience redirects (signed out → sign-in, signed in → dashboard)
+lib/auth/session.ts         Session boundary: getCurrentUser() / requireUser() read auth()
+lib/auth/identity.ts        Signed-in email → existing account → role
+lib/auth/config.ts          Auth settings from environment variables (fails closed)
 lib/data/seed.ts            Deterministic, fictional sample data
 lib/data/store.ts           In-memory repository (server-only). Swap for a database
 lib/services/*              Commands: authorisation → validation → mutation → audit → notify
 lib/queries/*               Role-scoped read models (the only data sent to the browser)
 lib/server/dal.ts           Data Access Layer used by pages
 lib/server/actions.ts       Server Actions: re-check session, parse untrusted input, call services
+lib/server/auth-actions.ts  Server Actions for signing in and out
 components/ui/*             Design-system primitives
 components/shell/*          AppSidebar, AppHeader, AppShell
 components/employee/*       ActivityReviewCenter, ActivitySuggestionCard, WeeklyTimesheetPreview, LeaveOverview…
@@ -98,12 +103,27 @@ Business logic lives in `lib/`; components only present view models and call act
 - **Leave privacy.** Leave *types* are visible only to the deciding manager. Colleagues see "away" without a reason. Employees see clash *counts*, not names.
 - **Input validation.** All action arguments are treated as untrusted: ids, dates, durations and lengths are checked. Errors never reveal whether another user's record exists.
 - **Audit trail.** Suggestion decisions, entry changes, submissions, approvals, leave decisions, reminders and preference changes are recorded (`db.audit`).
-- **No secrets in the client.** No credentials or tokens exist in this branch. The demo cookie is `httpOnly`, `sameSite=lax`, and `secure` in production.
-- **Demo mode fails closed.** In production without `SURGE_DEMO_MODE=true`, `getCurrentUser()` returns `null` and users are sent to `/login`.
+- **No secrets in the client.** Microsoft's tokens are never stored. The session cookie is encrypted, `httpOnly`, `sameSite=lax`, `secure` in production, lasts 8 hours and holds only the `accountId`.
+- **Roles are never trusted from the token or browser.** Name and role are looked up from the account record on every request, so a role change applies immediately.
+- **Fails closed.** In production without `AUTH_SECRET` (or without `AUTH_URL` or another trusted-host setting) everyone is signed out. With demo mode off, the demo sign-ins do not exist.
 
-### Integrating the real login (owned by the login workstream)
+### How sign-in works
 
-Replace the body of `resolveSessionUser()` in `lib/auth/session.ts` with the identity-provider lookup (for example Auth.js `auth()` with Microsoft Entra ID, per `.env.example`). Map the identity to a `UserAccount` and set `SURGE_DEMO_MODE=false`. Nothing else in the dashboards depends on how sign-in works. A `proxy.ts` redirect for unauthenticated users can be added by that workstream.
+Auth.js (`auth.ts`) is the only source of the session. There are three ways in, and all end on `/dashboard`:
+
+| Method | Available | How the account is found |
+| --- | --- | --- |
+| **Sign in with Microsoft** (`/login`) | When the three `AUTH_MICROSOFT_ENTRA_ID_*` values are set | Email from Microsoft → `Employee.email` (case-insensitive). In demo mode, `SURGE_DEV_ACCOUNT_MAP` is tried as well |
+| **Email and password** (`/login`) | Demo mode only, three demo accounts | scrypt hashes in `lib/auth/demo-credentials.ts`; the password is shown on `/demo` |
+| **Persona picker** (`/demo`) | Demo mode only, three demo accounts | The chosen account id |
+
+- **No public sign-up.** If no account matches, none is created. The person returns to `/login` with "Your account doesn't have access, contact your administrator." The same message appears if an account is removed while someone is signed in.
+- **One tenant only.** The Microsoft issuer must contain a tenant ID. The shared `common` and `organizations` issuers accept every company on Microsoft, and another company can give its users any email address. As people are matched by email, that would allow impersonation, so those issuers count as "not configured".
+- **Demo sessions end with demo mode.** Demo mode uses a different cookie name, which is also part of the encryption key, so a demo session is not valid once demo mode is off.
+- **Email sign-in errors** are always "Incorrect email or password.", and an unknown email takes as long to check as a wrong password.
+- **Development without `.env.local`** still works: a fixed development-only key encrypts the cookie. It is never used in production.
+- **`proxy.ts` is only a convenience.** It checks that the cookie is genuine and redirects page visits. Pages and Server Actions check the session themselves. New workspace routes should be added to its `matcher`.
+- **Signing out** ends the Surge session, not the Microsoft one. Microsoft asks which account to use on the next sign-in.
 
 ---
 
@@ -151,9 +171,10 @@ These are implemented as documented assumptions, not as confirmed requirements:
 
 ## 7. Remaining integration work
 
-- Real sign-in (login workstream), and optionally `proxy.ts` redirects.
+- Real accounts: an administrator screen (or directory sync) to create accounts, and the `/forgot-password` page.
+- Production email and password accounts, if the client wants them (only demo accounts have passwords today).
 - Database repository behind the `Database` interface (`DATABASE_URL`).
 - Real read-only connectors behind one interface, mapping external activity to `ActivitySuggestion`.
 - HR and Leadership dashboards, and department-level integration settings (Administrator).
 - Public-holiday calendar (e.g. Poya days) in expected-hours and leave-day calculations.
-- End-to-end browser tests (e.g. Playwright) once the login flow exists.
+- End-to-end browser tests (e.g. Playwright), including the login flow.
