@@ -884,3 +884,6 @@ export function createSeedDatabase(): Database {
 }
 
 export const DEMO_PERSONA_ACCOUNT_IDS = ["acc-kavindi", "acc-ruwan", "acc-shalini"] as const;
+
+/** Shown on /demo. lib/auth/demo-credentials.ts only stores its scrypt hashes. */
+export const DEMO_PASSWORD = "surge-demo-2026";
