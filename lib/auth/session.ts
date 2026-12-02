@@ -1,7 +1,6 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { auth } from "@/auth";
 import { getDatabase } from "../data/store";
 import type { SessionUser } from "../domain/types";
@@ -25,26 +24,37 @@ import { findSessionUser } from "./identity";
 
 /** The account id in the Auth.js session, or null when signed out. */
 async function readAccountId(): Promise<string | null> {
-  // Wait for a real request, so this is never decided while building the site.
-  await connection();
   if (!isAuthConfigured()) return null;
   const session = await auth();
   return session?.accountId ?? null;
 }
 
-async function resolveSessionUser(): Promise<SessionUser | null> {
-  return findSessionUser(getDatabase(), await readAccountId());
+/**
+ * The same, for pages. "use cache: private" lets Next.js keep page navigation instant.
+ * It remembers only which account a cookie belongs to, is never shared between people and,
+ * in production, is not stored on the server between requests.
+ */
+async function readAccountIdForPage(): Promise<string | null> {
+  "use cache: private";
+  return readAccountId();
 }
 
+/** Looks up the account record. This part is never cached, so role changes apply at once. */
+function resolveSessionUser(accountId: string | null): SessionUser | null {
+  return findSessionUser(getDatabase(), accountId);
+}
+
+/** For Server Actions: always checks the session again. */
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  return resolveSessionUser();
+  return resolveSessionUser(await readAccountId());
 }
 
 /** For pages: redirects to sign-in when there is no session. */
 export async function requireUser(): Promise<SessionUser> {
-  const user = await resolveSessionUser();
-  if (user) return user;
+  const accountId = await readAccountIdForPage();
+  if (!accountId) redirect(signInPath());
+  const user = resolveSessionUser(accountId);
   // Signed in, but the account has since been removed: say so on the login page.
-  if (await readAccountId()) redirect("/login?error=AccessDenied");
-  redirect(signInPath());
+  if (!user) redirect("/login?error=AccessDenied");
+  return user;
 }

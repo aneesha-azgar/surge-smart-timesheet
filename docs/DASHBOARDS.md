@@ -90,6 +90,7 @@ Business logic lives in `lib/`; components only present view models and call act
 ### Next.js 16 specifics
 
 - `cacheComponents` + `partialPrefetching` are enabled. Session reads happen inside `<Suspense>`, so every workspace route builds as **Partial Prerender**: an instant static shell plus streamed personal data.
+- For pages, `lib/auth/session.ts` decrypts the session cookie under `"use cache: private"` (per person, never shared, not stored on the server between requests in production). This keeps navigation instant. Server Actions always check the session again, and the account lookup is never cached.
 - Mutations use Server Actions with `refresh()` from `next/cache`.
 - With Cache Components, Next keeps visited routes mounted in React `<Activity>`. The shell is keyed per person so no client state leaks between personas.
 
