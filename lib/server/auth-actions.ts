@@ -37,18 +37,16 @@ export async function signInWithMicrosoftAction(): Promise<SignInFailure> {
   }
 }
 
-export async function signInWithEmailAction(input: { email: unknown; password: unknown }): Promise<SignInFailure> {
+export async function signInWithEmailAction(formData: FormData): Promise<SignInFailure> {
   // The ONLY message for a failed email sign-in. It must never reveal whether the email exists.
   const failure = { error: "Incorrect email or password." };
   if (!isAuthConfigured() || !isDemoModeEnabled()) return failure;
-  if (typeof input?.email !== "string" || typeof input?.password !== "string") return failure;
+  const email = formData.get("email");
+  const password = formData.get("password");
+  if (typeof email !== "string" || typeof password !== "string") return failure;
 
   try {
-    return await signIn(DEMO_PASSWORD_PROVIDER, {
-      email: input.email,
-      password: input.password,
-      redirectTo: AFTER_SIGN_IN,
-    });
+    return await signIn(DEMO_PASSWORD_PROVIDER, { email, password, redirectTo: AFTER_SIGN_IN });
   } catch (error) {
     if (error instanceof AuthError) return failure;
     throw error; // not a failure: this is the redirect to the dashboard

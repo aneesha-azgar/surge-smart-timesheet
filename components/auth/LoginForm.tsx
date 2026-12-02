@@ -118,7 +118,9 @@ export function LoginForm() {
       return;
     }
 
-    startSignIn("email", () => signInWithEmailAction(credentials), setFormError);
+    // Sent as FormData because Next.js prints other arguments, so a password, in the dev terminal.
+    const formData = new FormData(event.currentTarget);
+    startSignIn("email", () => signInWithEmailAction(formData), setFormError);
   }
 
   return (
