@@ -18,6 +18,8 @@ export type EmploymentType = "permanent" | "contract";
 export interface Employee {
   id: string;
   name: string;
+  /** Work email, used on the server to match a sign-in to this person. */
+  email: string;
   title: string;
   department: string;
   employmentType: EmploymentType;
