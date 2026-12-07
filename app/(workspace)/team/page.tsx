@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getManagerWorkspace } from "@/lib/server/dal";
+import { getManagerWorkspace } from "@/lib/server/dal/workspace";
 import { AccessDenied } from "@/components/ui/AccessDenied";
 import { TeamPage } from "@/components/manager/ManagerPages";
 

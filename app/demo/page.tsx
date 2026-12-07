@@ -4,17 +4,21 @@ import { notFound } from "next/navigation";
 import { ArrowRight, FlaskConical, ShieldCheck } from "lucide-react";
 import { createSeedDatabase, DEMO_PERSONA_ACCOUNT_IDS } from "@/lib/data/seed";
 import { isDemoModeEnabled } from "@/lib/auth/session";
-import { chooseDemoPersonaAction } from "@/lib/server/actions";
+import { chooseDemoPersonaAction } from "@/lib/server/actions/demo";
 import { Avatar } from "@/components/ui/Identity";
 import { BrandMark } from "@/components/shell/AppSidebar";
-import { ROLE_LABEL } from "@/components/shell/nav";
+import { describeRoles } from "@/lib/domain/enums";
 
 export const metadata: Metadata = { title: "Demo access" };
 
 const PERSONA_NOTES: Record<string, string> = {
   "acc-kavindi": "Reviews suggested activities, logs time and submits the week. Works on Atlas and Harbor.",
   "acc-ruwan": "Manages Atlas Mobile Banking and Nova Retail Platform. Approves time and leave for the team.",
-  "acc-shalini": "Manages Harbor Analytics and Internal. Reviews the Harbor part of shared timesheets.",
+  "acc-shalini":
+    "Manages Harbor Analytics and Internal, and heads the Delivery, Design and Operations departments. Shows how several roles combine.",
+  "acc-chamath": "Heads Engineering and Quality. Staffs the Atlas and Nova projects and will approve department timesheets.",
+  "acc-nadeesha": "HR. Maintains employee profiles and roles.",
+  "acc-malsha": "IT admin. Approves or rejects requests to connect people to Outlook, Jira and GitHub.",
 };
 
 /**
@@ -41,8 +45,8 @@ export default function DemoAccessPage() {
         </div>
         <h1 className="mt-4 font-display text-display-sm font-semibold text-heading">Choose a demo persona</h1>
         <p className="mt-2 text-base text-muted-foreground">
-          Explore the Employee and Project Manager home dashboards with realistic sample records. In production this
-          screen is replaced by the{" "}
+          Explore the workspace as each role, with realistic sample records. In production this screen is replaced by
+          the{" "}
           <Link href="/login" className="font-medium text-link underline-offset-4 hover:underline">
             Microsoft 365 sign-in page
           </Link>
@@ -63,7 +67,7 @@ export default function DemoAccessPage() {
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="font-display text-base font-semibold text-heading">{employee.name}</span>
                       <span className="rounded-pill bg-accent px-2 py-0.5 text-xs font-medium text-foreground">
-                        {ROLE_LABEL[account.role]}
+                        {describeRoles(account.roles)}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-sm text-foreground">{employee.title}</span>

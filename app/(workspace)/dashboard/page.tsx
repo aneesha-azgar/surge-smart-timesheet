@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getEmployeeWorkspace, getManagerWorkspace, getSessionUser } from "@/lib/server/dal";
+import { hasRole } from "@/lib/auth/permissions";
+import { getEmployeeWorkspace, getManagerWorkspace, getSessionUser } from "@/lib/server/dal/workspace";
 import { EmployeeDashboard } from "@/components/employee/EmployeeDashboard";
 import { ManagerDashboard } from "@/components/manager/ManagerDashboard";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Dashboard" };
  */
 export default async function DashboardPage() {
   const user = await getSessionUser();
-  if (user.role === "project_manager") {
+  if (hasRole(user, "project_manager")) {
     const workspace = await getManagerWorkspace();
     if (workspace) return <ManagerDashboard data={workspace} />;
   }

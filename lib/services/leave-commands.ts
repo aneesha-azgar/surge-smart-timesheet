@@ -11,7 +11,7 @@ import {
 import type { ActionResult, LeaveRecord } from "../domain/types";
 import { canTransitionLeave } from "../domain/workflow";
 import { hasPermission, projectColleagueIds } from "../auth/permissions";
-import type { CommandContext } from "./timesheet-commands";
+import type { CommandContext } from "./context";
 import { employeeById, fail, nameOf, nextId, NOT_FOUND, notify, ok, recordAudit } from "./support";
 
 export function requestLeave(

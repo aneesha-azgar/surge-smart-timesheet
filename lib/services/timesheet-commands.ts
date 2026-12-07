@@ -1,7 +1,7 @@
 import { formatShortDate, formatWeekRange } from "../domain/dates";
 import { formatHours } from "../domain/format";
 import { findDuplicateEntry, validateEntryInput, type EntryInput } from "../domain/timesheet";
-import type { ActionResult, ActivitySource, Database, SessionUser, TimeEntry } from "../domain/types";
+import type { ActionResult, ActivitySource, Database, TimeEntry } from "../domain/types";
 import { createSubmission, isTimesheetEditable, WorkflowError } from "../domain/workflow";
 import { hasPermission, projectReviewerId } from "../auth/permissions";
 import {
@@ -16,15 +16,9 @@ import {
   recordAudit,
   weekContains,
 } from "./support";
+import type { CommandContext } from "./context";
 
-export interface CommandContext {
-  db: Database;
-  actor: SessionUser;
-  /** Timestamp for audit records, e.g. "2026-11-27T14:32". */
-  now: string;
-  /** Monday of the week that is open for editing. */
-  weekStart: string;
-}
+export type { CommandContext };
 
 function ensureEditableWeek(ctx: CommandContext, date: string): string | null {
   if (!weekContains(ctx.weekStart, date)) return "Only the current timesheet week can be changed here.";

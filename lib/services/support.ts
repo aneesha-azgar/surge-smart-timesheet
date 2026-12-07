@@ -56,7 +56,7 @@ export function nameOf(db: Database, employeeId: string): string {
 }
 
 export function allocatedProjectIds(db: Database, employeeId: string): string[] {
-  return db.allocations.filter((a) => a.employeeId === employeeId).map((a) => a.projectId);
+  return db.assignments.filter((a) => a.employeeId === employeeId).map((a) => a.projectId);
 }
 
 export function getOrCreateTimesheet(db: Database, employeeId: string, weekStart: ISODate): WeeklyTimesheet {

@@ -21,7 +21,7 @@ import {
   markSuggestionCoveredAction,
   rejectSuggestionAction,
   undoSuggestionAction,
-} from "@/lib/server/actions";
+} from "@/lib/server/actions/timesheet";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Feedback";
 import { ProjectLabel, SOURCE_META, SourceIcon } from "@/components/ui/Identity";
