@@ -1,6 +1,6 @@
 import { isWeekend, weekDates } from "./dates";
 import { leaveOnDate, scheduledMinutes } from "./timesheet";
-import type { Allocation, Employee, ISODate, LeaveRecord, LeaveType } from "./types";
+import type { Employee, ProjectAssignment, ISODate, LeaveRecord, LeaveType } from "./types";
 
 export type DayAvailabilityState =
   | "available"
@@ -82,7 +82,7 @@ export function memberWeekAvailability(
   employee: Employee,
   weekStart: ISODate,
   leave: readonly LeaveRecord[],
-  allocations: readonly Allocation[],
+  allocations: readonly ProjectAssignment[],
   inScopeProjectIds: readonly string[],
   options: { revealLeaveType: boolean; includePending: boolean },
 ): MemberWeekAvailability {

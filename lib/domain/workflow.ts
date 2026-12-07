@@ -1,5 +1,8 @@
 import { addDays, formatShortDate, formatTime } from "./dates";
 import type {
+  AccessRequestStatus,
+  EmployeeStatus,
+  GrantStatus,
   ISODate,
   LeaveStatus,
   ProjectReview,
@@ -171,6 +174,59 @@ export function presentLeaveStatus(status: LeaveStatus): StatusPresentation {
     case "cancelled":
       return { label: "Cancelled", detail: "", tone: "neutral" };
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sprint 01 state machines                                            */
+/*                                                                     */
+/* Every status change goes through a transition table. Services call  */
+/* canTransition() before writing, so an invalid change is impossible  */
+/* whichever screen or action asks for it.                             */
+/* ------------------------------------------------------------------ */
+
+export type TransitionTable<S extends string> = Record<S, readonly S[]>;
+
+export function canTransition<S extends string>(table: TransitionTable<S>, from: S, to: S): boolean {
+  return table[from].includes(to);
+}
+
+/** Feature 5 and 6: pending ─▶ approved | rejected (IT) | cancelled (requester). */
+export const ACCESS_REQUEST_TRANSITIONS: TransitionTable<AccessRequestStatus> = {
+  pending: ["approved", "rejected", "cancelled"],
+  approved: [],
+  rejected: [],
+  cancelled: [],
+};
+
+/** A grant ends by revocation; a new request creates a new grant. */
+export const GRANT_TRANSITIONS: TransitionTable<GrantStatus> = {
+  active: ["revoked"],
+  revoked: [],
+};
+
+/** Feature 2: HR deactivates leavers instead of deleting them, so history stays intact. */
+export const EMPLOYEE_STATUS_TRANSITIONS: TransitionTable<EmployeeStatus> = {
+  active: ["inactive"],
+  inactive: ["active"],
+};
+
+export function presentAccessRequestStatus(status: AccessRequestStatus): StatusPresentation {
+  switch (status) {
+    case "pending":
+      return { label: "Pending", detail: "Awaiting IT decision", tone: "warning" };
+    case "approved":
+      return { label: "Approved", detail: "", tone: "success" };
+    case "rejected":
+      return { label: "Rejected", detail: "", tone: "danger" };
+    case "cancelled":
+      return { label: "Cancelled", detail: "", tone: "neutral" };
+  }
+}
+
+export function presentEmployeeStatus(status: EmployeeStatus): StatusPresentation {
+  return status === "active"
+    ? { label: "Active", detail: "", tone: "success" }
+    : { label: "Inactive", detail: "Cannot sign in", tone: "neutral" };
 }
 
 export class WorkflowError extends Error {

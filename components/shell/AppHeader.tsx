@@ -6,12 +6,13 @@ import { useEffect, useRef, useState, useTransition, type ReactNode, type RefObj
 import { Bell, CalendarRange, ChevronDown, LogOut, Menu, RotateCcw, UserRound } from "lucide-react";
 import type { HeaderData } from "@/lib/queries/views";
 import { formatLongDate, formatTimestamp, formatWeekRange } from "@/lib/domain/dates";
-import { markNotificationsReadAction, resetDemoDataAction, signOutDemoAction } from "@/lib/server/actions";
+import { resetDemoDataAction, signOutDemoAction } from "@/lib/server/actions/demo";
+import { markNotificationsReadAction } from "@/lib/server/actions/timesheet";
 import { Avatar } from "@/components/ui/Identity";
 import { IconButton } from "@/components/ui/IconButton";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/components/ui/cn";
-import { PAGE_TITLES, ROLE_LABEL } from "./nav";
+import { PAGE_TITLES } from "./nav";
 
 /** Closes a popover on outside pointer-down or Escape. */
 function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
@@ -60,7 +61,7 @@ export function AppHeader({ header, onOpenMenu }: { header: HeaderData; onOpenMe
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm">
           <li className="hidden truncate text-foreground sm:block">
-            {header.viewer.role === "project_manager" ? "Manager workspace" : "My workspace"}
+            {header.viewer.roles.includes("project_manager") ? "Manager workspace" : "My workspace"}
           </li>
           <li className="hidden text-muted-foreground sm:block" aria-hidden>
             /
@@ -184,7 +185,7 @@ function AccountMenu({ header }: { header: HeaderData }) {
         <Avatar name={header.viewer.name} size="sm" />
         <span className="hidden text-left leading-tight md:block">
           <span className="block text-sm font-medium text-heading">{header.viewer.name}</span>
-          <span className="block text-xs text-foreground">{ROLE_LABEL[header.viewer.role]}</span>
+          <span className="block text-xs text-foreground">{header.viewer.roleLabel}</span>
         </span>
         <ChevronDown className="hidden size-4 text-foreground md:block" aria-hidden />
         <span className="sr-only md:hidden">Account menu for {header.viewer.name}</span>
@@ -194,7 +195,7 @@ function AccountMenu({ header }: { header: HeaderData }) {
           <div className="border-b border-border px-4 py-3">
             <p className="text-sm font-medium text-heading">{header.viewer.name}</p>
             <p className="text-xs text-foreground">
-              {header.viewer.title} · {ROLE_LABEL[header.viewer.role]}
+              {header.viewer.title} · {header.viewer.roleLabel}
             </p>
           </div>
           {header.isDemo && (

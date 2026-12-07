@@ -1,3 +1,4 @@
+import { describeRoles } from "../domain/enums";
 import { addDays, formatDateRange, formatWeekRange, rangesOverlap, weekDates } from "../domain/dates";
 import { firstName, formatHours } from "../domain/format";
 import { LEAVE_TYPE_LABEL, leaveBalances, leaveWorkingDays } from "../domain/leave";
@@ -9,6 +10,7 @@ import { formatSubmissionDeadline, submissionDeadline } from "../domain/workflow
 import {
   canDecideLeave,
   canReviewProjectPortion,
+  hasRole,
   managedProjectIds,
   teamMemberIds,
 } from "../auth/permissions";
@@ -49,7 +51,7 @@ export function buildManagerWorkspace(
 ): ManagerWorkspace {
   const { today, weekStart } = context;
   const me = db.employees.find((e) => e.id === user.employeeId);
-  if (!me || user.role !== "project_manager") throw new Error("Manager workspace requires a project manager");
+  if (!me || !hasRole(user, "project_manager")) throw new Error("Manager workspace requires a project manager");
 
   const projectIds = managedProjectIds(db, user);
   const projects = db.projects.filter((p) => projectIds.includes(p.id));
@@ -148,7 +150,7 @@ export function buildManagerWorkspace(
             dateLabel: formatDateRange(o.startDate, o.endDate),
             status: o.status as "approved" | "pending",
           })),
-        allocatedHoursPerWeek: db.allocations
+        allocatedHoursPerWeek: db.assignments
           .filter((a) => a.employeeId === l.employeeId && projectIds.includes(a.projectId))
           .reduce((s, a) => s + a.hoursPerWeek, 0),
       };
@@ -158,7 +160,7 @@ export function buildManagerWorkspace(
   const weeks = [weekStart, addDays(weekStart, 7)];
   const availability: AvailabilityWeekView[] = weeks.map((ws) => {
     const rows = members.map((m) => {
-      const week = memberWeekAvailability(m, ws, db.leave, db.allocations, projectIds, {
+      const week = memberWeekAvailability(m, ws, db.leave, db.assignments, projectIds, {
         revealLeaveType: canDecideLeave(db, user, m.id),
         includePending: true,
       });
@@ -288,17 +290,17 @@ export function buildManagerWorkspace(
       ),
   );
   const projectViews = projects.map((p) => {
-    const progress = projectProgress(p, reportableEntries, db.allocations);
+    const progress = projectProgress(p, reportableEntries, db.assignments);
     return {
       ...toProjectRef(p),
       client: p.client,
       ...progress,
-      teamSize: new Set(db.allocations.filter((a) => a.projectId === p.id).map((a) => a.employeeId)).size,
+      teamSize: new Set(db.assignments.filter((a) => a.projectId === p.id).map((a) => a.employeeId)).size,
     };
   });
 
   const reportRows = [...members, me]
-    .filter((m) => db.allocations.some((a) => a.employeeId === m.id && projectIds.includes(a.projectId)))
+    .filter((m) => db.assignments.some((a) => a.employeeId === m.id && projectIds.includes(a.projectId)))
     .map((m) => {
       const ts = db.timesheets.find((t) => t.employeeId === m.id && t.weekStart === previousWeek);
       const submitted = ts && ts.status !== "draft";
@@ -323,7 +325,7 @@ export function buildManagerWorkspace(
   const todayStates = thisWeek.members.map((m) => m.days.find((d) => d.date === today)?.state);
 
   return {
-    viewer: { name: me.name, firstName: firstName(me.name), title: me.title, role: user.role },
+    viewer: { name: me.name, firstName: firstName(me.name), title: me.title, roles: [...user.roles], roleLabel: describeRoles(user.roles) },
     today,
     weekStart,
     managedProjects: projects.map(toProjectRef),
