@@ -17,14 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
+      # Generates Next.js route types (LayoutProps, PageProps) first: a fresh
+      # checkout has no .next folder, so tsc alone cannot find them.
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
