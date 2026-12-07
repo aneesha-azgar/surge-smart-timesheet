@@ -1086,7 +1086,7 @@ export function createSeedDatabase(): Database {
   });
 }
 
-/** One persona per role, so every workstream can test before real sign-in exists. */
+/** One persona per role, so every workstream can test with the demo sign-ins. */
 export const DEMO_PERSONA_ACCOUNT_IDS = [
   "acc-kavindi",
   "acc-ruwan",
@@ -1095,3 +1095,6 @@ export const DEMO_PERSONA_ACCOUNT_IDS = [
   "acc-nadeesha",
   "acc-malsha",
 ] as const;
+
+/** Shown on /demo. lib/auth/demo-credentials.ts only stores its scrypt hashes. */
+export const DEMO_PASSWORD = "surge-demo-2026";

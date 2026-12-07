@@ -6,8 +6,9 @@ import { useEffect, useRef, useState, useTransition, type ReactNode, type RefObj
 import { Bell, CalendarRange, ChevronDown, LogOut, Menu, RotateCcw, UserRound } from "lucide-react";
 import type { HeaderData } from "@/lib/queries/views";
 import { formatLongDate, formatTimestamp, formatWeekRange } from "@/lib/domain/dates";
-import { resetDemoDataAction, signOutDemoAction } from "@/lib/server/actions/demo";
+import { resetDemoDataAction } from "@/lib/server/actions/demo";
 import { markNotificationsReadAction } from "@/lib/server/actions/timesheet";
+import { signOutAction } from "@/lib/server/auth-actions";
 import { Avatar } from "@/components/ui/Identity";
 import { IconButton } from "@/components/ui/IconButton";
 import { useToast } from "@/components/ui/Toast";
@@ -200,10 +201,13 @@ function AccountMenu({ header }: { header: HeaderData }) {
           </div>
           {header.isDemo && (
             <>
-              <Link role="menuitem" href="/demo" onClick={() => setOpen(false)} className={item}>
-                <UserRound className="size-4" aria-hidden />
-                Switch demo persona
-              </Link>
+              {/* Signs out first; in demo mode that leads back to the persona picker. */}
+              <form action={signOutAction}>
+                <button role="menuitem" type="submit" className={item}>
+                  <UserRound className="size-4" aria-hidden />
+                  Switch demo persona
+                </button>
+              </form>
               <button
                 role="menuitem"
                 type="button"
@@ -222,7 +226,7 @@ function AccountMenu({ header }: { header: HeaderData }) {
               </button>
             </>
           )}
-          <form action={signOutDemoAction}>
+          <form action={signOutAction}>
             <button role="menuitem" type="submit" className={item}>
               <LogOut className="size-4" aria-hidden />
               Sign out

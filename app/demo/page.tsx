@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, FlaskConical, ShieldCheck } from "lucide-react";
-import { createSeedDatabase, DEMO_PERSONA_ACCOUNT_IDS } from "@/lib/data/seed";
-import { isDemoModeEnabled } from "@/lib/auth/session";
-import { chooseDemoPersonaAction } from "@/lib/server/actions/demo";
+import { ArrowRight, FlaskConical, KeyRound, ShieldCheck } from "lucide-react";
+import { createSeedDatabase, DEMO_PASSWORD, DEMO_PERSONA_ACCOUNT_IDS } from "@/lib/data/seed";
+import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
+import { chooseDemoPersonaAction } from "@/lib/server/auth-actions";
 import { Avatar } from "@/components/ui/Identity";
 import { BrandMark } from "@/components/shell/AppSidebar";
 import { describeRoles } from "@/lib/domain/enums";
@@ -22,9 +22,9 @@ const PERSONA_NOTES: Record<string, string> = {
 };
 
 /**
- * Demo-only persona picker. This is NOT authentication: it exists so the
- * dashboards can be demonstrated before the identity provider is connected.
- * The selected persona's role comes from the server-side account record.
+ * Demo-only persona picker: choosing a persona signs in through Auth.js
+ * without a password, so the dashboards can be demonstrated quickly. The
+ * persona's role comes from the server-side account record.
  */
 export default function DemoAccessPage() {
   if (!isDemoModeEnabled()) notFound();
@@ -71,6 +71,7 @@ export default function DemoAccessPage() {
                       </span>
                     </span>
                     <span className="mt-0.5 block text-sm text-foreground">{employee.title}</span>
+                    <span className="block text-sm break-all text-foreground">{employee.email}</span>
                     <span className="mt-1 block text-sm text-muted-foreground">{PERSONA_NOTES[id]}</span>
                   </span>
                   <ArrowRight
@@ -85,6 +86,17 @@ export default function DemoAccessPage() {
         </ul>
 
         <div className="mt-8 flex gap-3 rounded-card border border-border bg-muted p-4 text-sm text-foreground">
+          <KeyRound className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p>
+            To try the email form on the{" "}
+            <Link href="/login" className="font-medium text-link underline-offset-4 hover:underline">
+              sign-in page
+            </Link>
+            , use any email above with the demo password <code className="font-semibold">{DEMO_PASSWORD}</code>.
+          </p>
+        </div>
+
+        <div className="mt-3 flex gap-3 rounded-card border border-border bg-muted p-4 text-sm text-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>
             Choosing a persona is a demo convenience, not authorisation. Roles and project access are resolved on the

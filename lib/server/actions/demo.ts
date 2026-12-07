@@ -1,33 +1,16 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import type { ActionResult } from "../../domain/types";
-import { DEMO_PERSONA_COOKIE, getCurrentUser, isDemoModeEnabled, isDemoPersona } from "../../auth/session";
+import { isDemoModeEnabled } from "../../auth/demo-mode";
+import { getCurrentUser } from "../../auth/session";
 import { resetDatabase } from "../../data/store";
 import { SESSION_EXPIRED } from "./_shared";
 
-/** Demo-only session controls. Real sign-in (feature 1) replaces these. */
-
-export async function chooseDemoPersonaAction(formData: FormData): Promise<void> {
-  if (!isDemoModeEnabled()) redirect("/login");
-  const accountId = formData.get("accountId");
-  if (typeof accountId !== "string" || !isDemoPersona(accountId)) redirect("/demo");
-  (await cookies()).set(DEMO_PERSONA_COOKIE, accountId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  });
-  redirect("/dashboard");
-}
-
-export async function signOutDemoAction(): Promise<void> {
-  (await cookies()).delete(DEMO_PERSONA_COOKIE);
-  redirect(isDemoModeEnabled() ? "/demo" : "/login");
-}
+/**
+ * Demo-only data controls. Choosing a persona and signing out go through
+ * Auth.js in lib/server/auth-actions.ts.
+ */
 
 export async function resetDemoDataAction(): Promise<ActionResult> {
   if (!isDemoModeEnabled()) return { ok: false, error: "Demo mode is not enabled." };
