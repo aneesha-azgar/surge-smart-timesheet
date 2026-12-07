@@ -17,6 +17,14 @@ Employee and Project Manager dashboards, the shared shell, demo data and workflo
 
 Backend conventions for the team (layers, roles and permissions, the recipe for adding a feature, demo personas, who owns which files) are in [docs/BACKEND.md](docs/BACKEND.md). Read it before your first Sprint 01 PR.
 
+## Sign-in pages
+
+- `/login`: **Sign in with Microsoft** (Microsoft Entra ID through Auth.js). In demo mode the email and password form also works for the demo personas listed on `/demo`.
+- `/get-started`: first-time help. There is no public sign-up: HR or an administrator adds people, who then confirm their Microsoft 365 work account here.
+- `/demo`: demo persona picker (development, or `SURGE_DEMO_MODE=true`).
+
+Project context, what is working or simulated, and open decisions are in [CLAUDE.md](CLAUDE.md).
+
 ## Set up Microsoft sign-in
 
 You don't need this to try the app: in development, use the persona picker at `/demo`. To make the **Sign in with Microsoft** button work:
