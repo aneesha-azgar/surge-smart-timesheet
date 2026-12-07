@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getHeader } from "@/lib/server/dal";
+import { getHeader } from "@/lib/server/dal/workspace";
 import { AppShell } from "@/components/shell/AppShell";
 import { ShellSkeleton } from "@/components/shell/ShellSkeleton";
 import { ToastProvider } from "@/components/ui/Toast";

@@ -1,3 +1,4 @@
+import { describeRoles } from "../domain/enums";
 import { addDays, isoWeekNumber } from "../domain/dates";
 import { firstName } from "../domain/format";
 import type { Database, SessionUser } from "../domain/types";
@@ -37,7 +38,7 @@ export function buildHeaderData(
   }
 
   return {
-    viewer: { name: user.name, firstName: firstName(user.name), title: user.title, role: user.role },
+    viewer: { name: user.name, firstName: firstName(user.name), title: user.title, roles: [...user.roles], roleLabel: describeRoles(user.roles) },
     isDemo: user.isDemo,
     today: context.today,
     weekStart: context.weekStart,

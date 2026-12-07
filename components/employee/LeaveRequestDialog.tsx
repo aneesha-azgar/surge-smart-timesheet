@@ -7,7 +7,7 @@ import { daysBetweenInclusive, isValidISODate, isWeekend } from "@/lib/domain/da
 import { formatDays, pluralise } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL, LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
 import type { LeavePortion, LeaveType } from "@/lib/domain/types";
-import { requestLeaveAction } from "@/lib/server/actions";
+import { requestLeaveAction } from "@/lib/server/actions/leave";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
