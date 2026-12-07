@@ -7,7 +7,7 @@ import type { HeaderData } from "@/lib/queries/views";
 import { SurgeLogo } from "@/components/brand/SurgeLogo";
 import { Avatar } from "@/components/ui/Identity";
 import { cn } from "@/components/ui/cn";
-import { navFor, ROLE_LABEL } from "./nav";
+import { navFor } from "./nav";
 
 /**
  * Shared Surge logo plus the product name. `onPanel` = white on the dark
@@ -45,7 +45,7 @@ export function AppSidebar({
   variant: "rail" | "drawer";
 }) {
   const pathname = usePathname();
-  const sections = navFor(header.viewer.role);
+  const sections = navFor(header.viewer.roles);
   // Rail shows icons only when collapsed (lg) and always at tablet width (md).
   const iconOnly = variant === "rail" && collapsed;
 
@@ -146,7 +146,7 @@ export function AppSidebar({
           {!iconOnly && (
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-panel-foreground">{header.viewer.name}</p>
-              <p className="truncate text-xs text-panel-muted">{ROLE_LABEL[header.viewer.role]}</p>
+              <p className="truncate text-xs text-panel-muted">{header.viewer.roleLabel}</p>
             </div>
           )}
         </div>

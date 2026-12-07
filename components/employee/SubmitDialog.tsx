@@ -6,7 +6,7 @@ import type { EmployeeWorkspace } from "@/lib/queries/views";
 import { formatShortDate, formatWeekRange } from "@/lib/domain/dates";
 import { formatHours, pluralise } from "@/lib/domain/format";
 import { LEAVE_TYPE_LABEL } from "@/lib/domain/leave";
-import { submitTimesheetAction } from "@/lib/server/actions";
+import { submitTimesheetAction } from "@/lib/server/actions/timesheet";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";

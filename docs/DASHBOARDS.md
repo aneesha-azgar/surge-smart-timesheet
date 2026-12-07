@@ -75,8 +75,8 @@ lib/data/seed.ts            Deterministic, fictional sample data
 lib/data/store.ts           In-memory repository (server-only). Swap for a database
 lib/services/*              Commands: authorisation → validation → mutation → audit → notify
 lib/queries/*               Role-scoped read models (the only data sent to the browser)
-lib/server/dal.ts           Data Access Layer used by pages
-lib/server/actions.ts       Server Actions: re-check session, parse untrusted input, call services
+lib/server/dal/*            Data Access Layer used by pages (one file per area)
+lib/server/actions/*        Server Actions per area: re-check session, parse untrusted input, call services
 lib/server/auth-actions.ts  Server Actions for signing in and out
 components/ui/*             Design-system primitives
 components/shell/*          AppSidebar, AppHeader, AppShell

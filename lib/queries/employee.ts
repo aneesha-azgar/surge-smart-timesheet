@@ -1,3 +1,4 @@
+import { describeRoles } from "../domain/enums";
 import { addDays, daysBetweenInclusive, isoWeekNumber, weekDates } from "../domain/dates";
 import { dayAvailability } from "../domain/team";
 import { firstName } from "../domain/format";
@@ -88,7 +89,7 @@ export function buildEmployeeWorkspace(
   if (!employee) throw new Error("Employee record missing for session");
   const { today, weekStart } = context;
 
-  const allocations = db.allocations.filter((a) => a.employeeId === employee.id);
+  const allocations = db.assignments.filter((a) => a.employeeId === employee.id);
   const projectIds = new Set(allocations.map((a) => a.projectId));
   const weekEntries = entriesInWeek(db.entries, employee.id, weekStart);
   for (const e of weekEntries) projectIds.add(e.projectId);
@@ -158,7 +159,7 @@ export function buildEmployeeWorkspace(
   for (const [d, people] of awayPeople) teamAwayDates[d] = people.size;
 
   return {
-    viewer: { name: employee.name, firstName: firstName(employee.name), title: employee.title, role: user.role },
+    viewer: { name: employee.name, firstName: firstName(employee.name), title: employee.title, roles: [...user.roles], roleLabel: describeRoles(user.roles) },
     today,
     weekStart,
     weekNumber: isoWeekNumber(weekStart),

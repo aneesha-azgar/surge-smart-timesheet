@@ -57,7 +57,7 @@ describe("Microsoft settings", () => {
 describe("demo email and password", () => {
   beforeEach(() => vi.stubEnv("SURGE_DEMO_MODE", "true"));
 
-  it("accepts the demo password for each of the three demo accounts", async () => {
+  it("accepts the demo password for each demo persona", async () => {
     const db = createSeedDatabase();
     for (const id of DEMO_PERSONA_ACCOUNT_IDS) {
       const employeeId = db.accounts.find((a) => a.id === id)!.employeeId;
@@ -68,14 +68,14 @@ describe("demo email and password", () => {
 
   it("rejects a wrong password, an unknown email and other employees in the same way", async () => {
     const db = createSeedDatabase();
-    expect(await verifyDemoPassword(db, "kavindi.perera@surge.demo", "wrong")).toBeNull();
+    expect(await verifyDemoPassword(db, "kavindi.perera@surge-global.example", "wrong")).toBeNull();
     expect(await verifyDemoPassword(db, "stranger@example.com", DEMO_PASSWORD)).toBeNull();
-    expect(await verifyDemoPassword(db, "dilan.wickramasinghe@surge.demo", DEMO_PASSWORD)).toBeNull();
-    expect(await verifyDemoPassword(db, "kavindi.perera@surge.demo", undefined)).toBeNull();
+    expect(await verifyDemoPassword(db, "dilan.wickramasinghe@surge-global.example", DEMO_PASSWORD)).toBeNull();
+    expect(await verifyDemoPassword(db, "kavindi.perera@surge-global.example", undefined)).toBeNull();
   });
 
   it("does not work at all when demo mode is off", async () => {
     vi.stubEnv("SURGE_DEMO_MODE", "false");
-    expect(await verifyDemoPassword(createSeedDatabase(), "kavindi.perera@surge.demo", DEMO_PASSWORD)).toBeNull();
+    expect(await verifyDemoPassword(createSeedDatabase(), "kavindi.perera@surge-global.example", DEMO_PASSWORD)).toBeNull();
   });
 });

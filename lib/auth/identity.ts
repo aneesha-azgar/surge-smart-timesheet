@@ -1,5 +1,6 @@
 import type { Database, SessionUser, UserAccount } from "../domain/types";
 import { isDemoModeEnabled } from "./demo-mode";
+import { normaliseRoles } from "./permissions";
 
 /**
  * Identity → account mapping.
@@ -61,7 +62,7 @@ export function findSessionUser(db: Database, accountId: unknown): SessionUser |
     employeeId: employee.id,
     name: employee.name,
     title: employee.title,
-    role: account.role,
+    roles: normaliseRoles(account.roles),
     isDemo: isDemoModeEnabled(),
   };
 }

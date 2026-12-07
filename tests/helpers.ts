@@ -1,6 +1,7 @@
 import { createSeedDatabase, CURRENT_WEEK } from "../lib/data/seed";
 import type { Database, SessionUser } from "../lib/domain/types";
-import type { CommandContext } from "../lib/services/timesheet-commands";
+import { normaliseRoles } from "../lib/auth/permissions";
+import type { CommandContext } from "../lib/services/context";
 
 export const TODAY = "2026-11-27";
 
@@ -12,7 +13,7 @@ export function userFor(db: Database, accountId: string): SessionUser {
     employeeId: employee.id,
     name: employee.name,
     title: employee.title,
-    role: account.role,
+    roles: normaliseRoles(account.roles),
     isDemo: true,
   };
 }

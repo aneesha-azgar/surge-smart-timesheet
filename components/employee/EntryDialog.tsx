@@ -5,7 +5,7 @@ import { Info, Trash } from "lucide-react";
 import type { EmployeeWorkspace, EntryView, SuggestionView } from "@/lib/queries/views";
 import { formatShortDate, formatTime, weekDates } from "@/lib/domain/dates";
 import { formatHours } from "@/lib/domain/format";
-import { acceptSuggestionAction, deleteEntryAction, saveEntryAction } from "@/lib/server/actions";
+import { acceptSuggestionAction, deleteEntryAction, saveEntryAction } from "@/lib/server/actions/timesheet";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";

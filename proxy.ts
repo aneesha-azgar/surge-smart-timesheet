@@ -9,7 +9,7 @@ import { signInPath } from "@/lib/auth/demo-mode";
  *  - signed in, opening /login            → /dashboard
  *
  * This is ONLY a convenience. The real protection is on the server: every page and every
- * Server Action checks the session again (lib/server/dal.ts and lib/server/actions.ts).
+ * Server Action checks the session again (lib/server/dal/ and lib/server/actions/).
  */
 export async function proxy(request: NextRequest) {
   // Leave form submissions and Server Actions alone: they check the session themselves.
@@ -52,5 +52,8 @@ export const config = {
     "/approvals/:path*",
     "/team/:path*",
     "/reports/:path*",
+    "/people/:path*",
+    "/staffing/:path*",
+    "/access-requests/:path*",
   ],
 };

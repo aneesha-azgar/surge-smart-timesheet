@@ -14,17 +14,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("finding the account for a signed-in email", () => {
-  it("maps a known email to the right account and role", () => {
+  it("maps a known email to the right account and roles", () => {
     const db = createSeedDatabase();
-    expect(findAccountByEmail(db, "kavindi.perera@surge.demo")).toMatchObject({ id: "acc-kavindi", role: "employee" });
-    expect(findAccountByEmail(db, "ruwan.jayasinghe@surge.demo")).toMatchObject({
+    expect(findAccountByEmail(db, "kavindi.perera@surge-global.example")).toMatchObject({ id: "acc-kavindi", roles: ["employee"] });
+    expect(findAccountByEmail(db, "ruwan.jayasinghe@surge-global.example")).toMatchObject({
       id: "acc-ruwan",
-      role: "project_manager",
+      roles: ["employee", "project_manager"],
     });
   });
 
   it("ignores upper/lower case and spaces around the email", () => {
-    expect(findAccountByEmail(createSeedDatabase(), "  Kavindi.PERERA@Surge.Demo ")?.id).toBe("acc-kavindi");
+    expect(findAccountByEmail(createSeedDatabase(), "  Kavindi.PERERA@Surge-Global.Example ")?.id).toBe("acc-kavindi");
   });
 
   it("rejects an unknown email without creating an account", () => {
@@ -36,7 +36,7 @@ describe("finding the account for a signed-in email", () => {
 
   it("rejects a missing or wrongly typed email", () => {
     const db = createSeedDatabase();
-    for (const email of [undefined, null, "", "   ", 42, ["kavindi.perera@surge.demo"]]) {
+    for (const email of [undefined, null, "", "   ", 42, ["kavindi.perera@surge-global.example"]]) {
       expect(findAccountByEmail(db, email)).toBeNull();
     }
   });
@@ -44,7 +44,7 @@ describe("finding the account for a signed-in email", () => {
   it("rejects an employee who has no account", () => {
     const db = createSeedDatabase();
     db.accounts = db.accounts.filter((a) => a.id !== "acc-kavindi");
-    expect(findAccountByEmail(db, "kavindi.perera@surge.demo")).toBeNull();
+    expect(findAccountByEmail(db, "kavindi.perera@surge-global.example")).toBeNull();
   });
 
   it("gives every seeded employee a different email", () => {
@@ -86,26 +86,26 @@ describe("SURGE_DEV_ACCOUNT_MAP", () => {
 
   it("cannot override a real employee's email", () => {
     demoMode(true);
-    vi.stubEnv("SURGE_DEV_ACCOUNT_MAP", "kavindi.perera@surge.demo=acc-ruwan");
-    expect(findAccountByEmail(createSeedDatabase(), "kavindi.perera@surge.demo")?.id).toBe("acc-kavindi");
+    vi.stubEnv("SURGE_DEV_ACCOUNT_MAP", "kavindi.perera@surge-global.example=acc-ruwan");
+    expect(findAccountByEmail(createSeedDatabase(), "kavindi.perera@surge-global.example")?.id).toBe("acc-kavindi");
   });
 });
 
 describe("building the session user", () => {
-  it("always takes the role from the account record", () => {
+  it("always takes the roles from the account record", () => {
     const db = createSeedDatabase();
-    expect(findSessionUser(db, "acc-kavindi")?.role).toBe("employee");
+    expect(findSessionUser(db, "acc-kavindi")?.roles).toEqual(["employee"]);
 
-    // Changing the record changes the role at once: nothing is remembered in the token.
-    db.accounts.find((a) => a.id === "acc-kavindi")!.role = "project_manager";
-    expect(findSessionUser(db, "acc-kavindi")?.role).toBe("project_manager");
+    // Changing the record changes the roles at once: nothing is remembered in the token.
+    db.accounts.find((a) => a.id === "acc-kavindi")!.roles = ["employee", "project_manager"];
+    expect(findSessionUser(db, "acc-kavindi")?.roles).toEqual(["employee", "project_manager"]);
   });
 
   it("rejects an account that does not exist (for example, removed after sign-in)", () => {
     const db = createSeedDatabase();
     expect(findSessionUser(db, "acc-missing")).toBeNull();
     expect(findSessionUser(db, undefined)).toBeNull();
-    expect(findSessionUser(db, { accountId: "acc-ruwan", role: "project_manager" })).toBeNull();
+    expect(findSessionUser(db, { accountId: "acc-ruwan", roles: ["project_manager"] })).toBeNull();
   });
 
   it("marks the session as demo only while demo mode is on", () => {

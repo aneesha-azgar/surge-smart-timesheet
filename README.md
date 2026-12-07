@@ -15,6 +15,8 @@ npm run build
 
 Employee and Project Manager dashboards, the shared shell, demo data and workflows are documented in [docs/DASHBOARDS.md](docs/DASHBOARDS.md), including what is functional and what is simulated, the security model, design-system mapping and open client decisions.
 
+Backend conventions for the team (layers, roles and permissions, the recipe for adding a feature, demo personas, who owns which files) are in [docs/BACKEND.md](docs/BACKEND.md). Read it before your first Sprint 01 PR.
+
 ## Set up Microsoft sign-in
 
 You don't need this to try the app: in development, use the persona picker at `/demo`. To make the **Sign in with Microsoft** button work:
