@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Alert } from "@/components/ui/Alert";
@@ -31,10 +32,17 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <LoginForm />
       </div>
 
-      {/* No public sign-up: accounts are created by an admin. */}
-      <p className="mt-9 border-t border-border pt-5 text-center text-sm leading-body text-muted-foreground">
-        Don&apos;t have access? Contact your administrator.
-      </p>
+      {/* No public sign-up: accounts are created by an admin.
+          First-time users confirm their Microsoft account on /get-started. */}
+      <div className="mt-9 flex flex-col gap-1 border-t border-border pt-5 text-center text-sm leading-body text-muted-foreground">
+        <p>
+          First time here?{" "}
+          <Link href="/get-started" className="rounded-sm font-medium text-link underline-offset-4 hover:underline">
+            Set up your account
+          </Link>
+        </p>
+        <p>Don&apos;t have access? Contact your administrator.</p>
+      </div>
     </AuthLayout>
   );
 }
