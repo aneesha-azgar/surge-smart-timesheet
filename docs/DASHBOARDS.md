@@ -69,7 +69,7 @@ lib/auth/permissions.ts     Role + project-scope rules (single source of truth)
 auth.ts                     Auth.js: sign-in methods and what the session cookie holds
 proxy.ts                    Convenience redirects (signed out → sign-in, signed in → dashboard)
 lib/auth/session.ts         Session boundary: getCurrentUser() / requireUser() read auth()
-lib/auth/identity.ts        Signed-in email → existing account → role
+lib/auth/identity.ts        Signed-in email → existing account → roles
 lib/auth/config.ts          Auth settings from environment variables (fails closed)
 lib/data/seed.ts            Deterministic, fictional sample data
 lib/data/store.ts           In-memory repository (server-only). Swap for a database
@@ -115,8 +115,8 @@ Auth.js (`auth.ts`) is the only source of the session. There are three ways in, 
 | Method | Available | How the account is found |
 | --- | --- | --- |
 | **Sign in with Microsoft** (`/login`) | When the three `AUTH_MICROSOFT_ENTRA_ID_*` values are set | Email from Microsoft → `Employee.email` (case-insensitive). In demo mode, `SURGE_DEV_ACCOUNT_MAP` is tried as well |
-| **Email and password** (`/login`) | Demo mode only, three demo accounts | scrypt hashes in `lib/auth/demo-credentials.ts`; the password is shown on `/demo` |
-| **Persona picker** (`/demo`) | Demo mode only, three demo accounts | The chosen account id |
+| **Email and password** (`/login`) | Demo mode only, the six demo personas | scrypt hashes in `lib/auth/demo-credentials.ts`; the password is shown on `/demo` |
+| **Persona picker** (`/demo`) | Demo mode only, the six demo personas | The chosen account id |
 
 - **No public sign-up.** If no account matches, none is created. The person returns to `/login` with "Your account doesn't have access, contact your administrator." The same message appears if an account is removed while someone is signed in.
 - **One tenant only.** The Microsoft issuer must contain a tenant ID. The shared `common` and `organizations` issuers accept every company on Microsoft, and another company can give its users any email address. As people are matched by email, that would allow impersonation, so those issuers count as "not configured".
