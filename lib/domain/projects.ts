@@ -1,4 +1,4 @@
-import type { Allocation, Project, TimeEntry } from "./types";
+import type { Project, ProjectAssignment, TimeEntry } from "./types";
 
 export type ProgressState = "on_track" | "below_plan" | "above_plan";
 
@@ -30,7 +30,7 @@ export const PLAN_TOLERANCE = { below: 0.85, above: 1.1 } as const;
 export function projectProgress(
   project: Project,
   reportableEntries: readonly TimeEntry[],
-  allocations: readonly Allocation[],
+  allocations: readonly ProjectAssignment[],
 ): ProjectProgress {
   const recordedMinutes = reportableEntries
     .filter((e) => e.projectId === project.id)

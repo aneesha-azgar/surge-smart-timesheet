@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getDatabase } from "../data/store";
 import { DEMO_PERSONA_ACCOUNT_IDS } from "../data/seed";
 import type { SessionUser } from "../domain/types";
+import { normaliseRoles } from "./permissions";
 
 /**
  * ─── Authentication integration point ───────────────────────────────────
@@ -59,7 +60,7 @@ async function resolveSessionUser(): Promise<SessionUser | null> {
     employeeId: employee.id,
     name: employee.name,
     title: employee.title,
-    role: account.role,
+    roles: normaliseRoles(account.roles),
     isDemo: true,
   };
 }

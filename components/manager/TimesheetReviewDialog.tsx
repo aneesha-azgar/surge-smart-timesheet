@@ -5,7 +5,7 @@ import { Check, EyeOff, MessageSquare, TreePalm } from "lucide-react";
 import type { TimesheetReviewView } from "@/lib/queries/views";
 import { formatShortDate, formatTimestamp, formatWeekday } from "@/lib/domain/dates";
 import { formatHours, formatHoursNumber } from "@/lib/domain/format";
-import { reviewTimesheetAction } from "@/lib/server/actions";
+import { reviewTimesheetAction } from "@/lib/server/actions/review";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";

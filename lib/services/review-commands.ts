@@ -3,7 +3,7 @@ import { LEAVE_TYPE_LABEL } from "../domain/leave";
 import type { ActionResult } from "../domain/types";
 import { applyProjectReview, canTransitionLeave, WorkflowError } from "../domain/workflow";
 import { canDecideLeave, canReviewProjectPortion, hasPermission, teamMemberIds } from "../auth/permissions";
-import type { CommandContext } from "./timesheet-commands";
+import type { CommandContext } from "./context";
 import { fail, nameOf, NOT_FOUND, notify, ok, projectById, recordAudit } from "./support";
 
 export type ReviewDecision = "approved" | "changes_requested";

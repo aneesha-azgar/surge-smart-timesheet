@@ -36,7 +36,9 @@ export interface ViewerSummary {
   name: string;
   firstName: string;
   title: string;
-  role: Role;
+  roles: Role[];
+  /** Display label, e.g. "Project manager · Department head". */
+  roleLabel: string;
 }
 
 export interface EntryView {

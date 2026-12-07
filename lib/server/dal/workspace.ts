@@ -1,14 +1,14 @@
 import "server-only";
 
-import { getCurrentWeekStart, getToday } from "../domain/clock";
-import { hasPermission } from "../auth/permissions";
-import { requireUser } from "../auth/session";
-import { getDatabase } from "../data/store";
-import { buildColleagueCalendar, buildEmployeeWorkspace, type ColleagueCalendar } from "../queries/employee";
-import { buildHeaderData } from "../queries/header";
-import { buildManagerWorkspace } from "../queries/manager";
-import type { EmployeeWorkspace, HeaderData, ManagerWorkspace } from "../queries/views";
-import type { SessionUser, WorkflowConfig } from "../domain/types";
+import { getCurrentWeekStart, getToday } from "../../domain/clock";
+import { hasPermission } from "../../auth/permissions";
+import { requireUser } from "../../auth/session";
+import { getDatabase } from "../../data/store";
+import { buildColleagueCalendar, buildEmployeeWorkspace, type ColleagueCalendar } from "../../queries/employee";
+import { buildHeaderData } from "../../queries/header";
+import { buildManagerWorkspace } from "../../queries/manager";
+import type { EmployeeWorkspace, HeaderData, ManagerWorkspace } from "../../queries/views";
+import type { SessionUser, WorkflowConfig } from "../../domain/types";
 
 /**
  * Data Access Layer: the only path from Server Components to data.
@@ -43,9 +43,9 @@ export async function getColleagueCalendar(): Promise<ColleagueCalendar> {
   return buildColleagueCalendar(getDatabase(), user, context());
 }
 
-/** Returns null when the user is not allowed to see manager data. */
+/** Project manager workspace. Returns null for anyone who does not review timesheets. */
 export async function getManagerWorkspace(): Promise<ManagerWorkspace | null> {
   const user = await requireUser();
-  if (!hasPermission(user, "team:view")) return null;
+  if (!hasPermission(user, "timesheet:review")) return null;
   return buildManagerWorkspace(getDatabase(), user, context());
 }
