@@ -6,7 +6,7 @@ import type { EmployeeWorkspace } from "@/lib/queries/views";
 import type { ActivitySource } from "@/lib/domain/types";
 import { formatLongDate } from "@/lib/domain/dates";
 import { formatHours, percent } from "@/lib/domain/format";
-import { setSourcePreferenceAction } from "@/lib/server/actions";
+import { setSourcePreferenceAction } from "@/lib/server/actions/timesheet";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, PageHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/Feedback";

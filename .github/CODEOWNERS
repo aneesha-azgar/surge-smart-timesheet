@@ -1,0 +1,19 @@
+# Contract files: changes need the lead's review (docs/BACKEND.md, "Contract files").
+#
+# To switch this on, replace @LEAD with the lead's GitHub username, remove the
+# leading "# " from the lines below, then enable "Require review from Code
+# Owners" in Settings → Branches → main.
+#
+# /lib/domain/types.ts        @LEAD
+# /lib/domain/enums.ts        @LEAD
+# /lib/domain/workflow.ts     @LEAD
+# /lib/auth/permissions.ts    @LEAD
+# /lib/data/seed.ts           @LEAD
+# /lib/schemas/common.ts      @LEAD
+# /lib/server/actions/_shared.ts @LEAD
+# /app/globals.css            @LEAD
+# /app/styles/                @LEAD
+# /components/ui/             @LEAD
+# /components/shell/nav.ts    @LEAD
+# /eslint.config.mjs          @LEAD
+# /.github/                   @LEAD

@@ -1,14 +1,18 @@
 import { weekDates } from "../domain/dates";
 import type {
   ActivitySuggestion,
-  Allocation,
   AppNotification,
   AuditEvent,
+  ConnectorAccessRequest,
+  ConnectorGrant,
   Database,
+  Department,
   Employee,
   LeaveEntitlement,
   LeaveRecord,
   Project,
+  ProjectAssignment,
+  ProjectRole,
   TimeEntry,
   UserAccount,
   WeeklyTimesheet,
@@ -31,98 +35,170 @@ export const PREVIOUS_WEEK = "2026-11-16";
 const FULL_TIME = [480, 480, 480, 480, 480, 0, 0] as const;
 const CONTRACT_MON_WED = [480, 480, 480, 0, 0, 0, 0] as const;
 
+/** When the Sprint 01 records (departments, assignments, grants) were set up. */
+const SETUP = "2026-10-01T09:00";
+
+/* ------------------------------------------------------------------ */
+/* Organisation                                                        */
+/* ------------------------------------------------------------------ */
+
+const departments: Department[] = [
+  { id: "dep-engineering", name: "Engineering", headId: "emp-chamath" },
+  { id: "dep-quality", name: "Quality", headId: "emp-chamath" },
+  { id: "dep-delivery", name: "Delivery", headId: "emp-shalini" },
+  { id: "dep-design", name: "Design", headId: "emp-shalini" },
+  { id: "dep-operations", name: "Operations", headId: "emp-shalini" },
+];
+
 const employees: Employee[] = [
   {
     id: "emp-kavindi",
     name: "Kavindi Perera",
-    email: "kavindi.perera@surge.demo",
+    email: "kavindi.perera@surge-global.example",
     title: "Software Engineer",
-    department: "Engineering",
+    departmentId: "dep-engineering",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2023-02-01",
     workPattern: FULL_TIME,
     managerId: "emp-ruwan",
   },
   {
     id: "emp-ruwan",
     name: "Ruwan Jayasinghe",
-    email: "ruwan.jayasinghe@surge.demo",
+    email: "ruwan.jayasinghe@surge-global.example",
     title: "Project Manager",
-    department: "Delivery",
+    departmentId: "dep-delivery",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2019-06-03",
     workPattern: FULL_TIME,
     managerId: "emp-shalini",
   },
   {
     id: "emp-shalini",
     name: "Shalini De Mel",
-    email: "shalini.de.mel@surge.demo",
+    email: "shalini.demel@surge-global.example",
     title: "Senior Project Manager",
-    department: "Delivery",
+    departmentId: "dep-delivery",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2016-01-11",
     workPattern: FULL_TIME,
     managerId: null,
   },
   {
     id: "emp-dilan",
     name: "Dilan Wickramasinghe",
-    email: "dilan.wickramasinghe@surge.demo",
+    email: "dilan.wickramasinghe@surge-global.example",
     title: "Senior Software Engineer",
-    department: "Engineering",
+    departmentId: "dep-engineering",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2018-08-20",
     workPattern: FULL_TIME,
     managerId: "emp-ruwan",
   },
   {
     id: "emp-ishara",
     name: "Ishara Fernando",
-    email: "ishara.fernando@surge.demo",
+    email: "ishara.fernando@surge-global.example",
     title: "QA Engineer",
-    department: "Quality",
+    departmentId: "dep-quality",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2021-03-15",
     workPattern: FULL_TIME,
     managerId: "emp-ruwan",
   },
   {
     id: "emp-tharindu",
     name: "Tharindu Silva",
-    email: "tharindu.silva@surge.demo",
+    email: "tharindu.silva@surge-global.example",
     title: "Mobile Engineer",
-    department: "Engineering",
+    departmentId: "dep-engineering",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2022-07-04",
     workPattern: FULL_TIME,
     managerId: "emp-ruwan",
   },
   {
     id: "emp-amaya",
     name: "Amaya Gunawardena",
-    email: "amaya.gunawardena@surge.demo",
+    email: "amaya.gunawardena@surge-global.example",
     title: "UI/UX Designer",
-    department: "Design",
+    departmentId: "dep-design",
     employmentType: "permanent",
+    status: "active",
+    joinedOn: "2021-11-01",
     workPattern: FULL_TIME,
     managerId: "emp-shalini",
   },
   {
     id: "emp-sahan",
     name: "Sahan Rathnayake",
-    email: "sahan.rathnayake@surge.demo",
+    email: "sahan.rathnayake@surge-global.example",
     title: "Data Engineer (Contract)",
-    department: "Engineering",
+    departmentId: "dep-engineering",
     employmentType: "contract",
+    status: "active",
+    joinedOn: "2026-06-01",
     workPattern: CONTRACT_MON_WED,
     managerId: "emp-ruwan",
+  },
+  // Sprint 01 personas. They have no project assignments and no direct
+  // reports, so the Employee and Project Manager dashboards are unchanged.
+  {
+    id: "emp-chamath",
+    name: "Chamath Wijesinghe",
+    email: "chamath.wijesinghe@surge-global.example",
+    title: "Head of Engineering",
+    departmentId: "dep-engineering",
+    employmentType: "permanent",
+    status: "active",
+    joinedOn: "2015-04-06",
+    workPattern: FULL_TIME,
+    managerId: null,
+  },
+  {
+    id: "emp-nadeesha",
+    name: "Nadeesha Herath",
+    email: "nadeesha.herath@surge-global.example",
+    title: "HR Business Partner",
+    departmentId: "dep-operations",
+    employmentType: "permanent",
+    status: "active",
+    joinedOn: "2020-09-14",
+    workPattern: FULL_TIME,
+    managerId: null,
+  },
+  {
+    id: "emp-malsha",
+    name: "Malsha Gunasekara",
+    email: "malsha.gunasekara@surge-global.example",
+    title: "IT Systems Administrator",
+    departmentId: "dep-operations",
+    employmentType: "permanent",
+    status: "active",
+    joinedOn: "2019-02-18",
+    workPattern: FULL_TIME,
+    managerId: null,
   },
 ];
 
 const accounts: UserAccount[] = [
-  { id: "acc-kavindi", employeeId: "emp-kavindi", role: "employee" },
-  { id: "acc-ruwan", employeeId: "emp-ruwan", role: "project_manager" },
-  { id: "acc-shalini", employeeId: "emp-shalini", role: "project_manager" },
-  { id: "acc-dilan", employeeId: "emp-dilan", role: "employee" },
-  { id: "acc-ishara", employeeId: "emp-ishara", role: "employee" },
-  { id: "acc-tharindu", employeeId: "emp-tharindu", role: "employee" },
-  { id: "acc-amaya", employeeId: "emp-amaya", role: "employee" },
-  { id: "acc-sahan", employeeId: "emp-sahan", role: "employee" },
+  { id: "acc-kavindi", employeeId: "emp-kavindi", roles: ["employee"] },
+  { id: "acc-ruwan", employeeId: "emp-ruwan", roles: ["employee", "project_manager"] },
+  { id: "acc-shalini", employeeId: "emp-shalini", roles: ["employee", "project_manager", "department_head"] },
+  { id: "acc-dilan", employeeId: "emp-dilan", roles: ["employee"] },
+  { id: "acc-ishara", employeeId: "emp-ishara", roles: ["employee"] },
+  { id: "acc-tharindu", employeeId: "emp-tharindu", roles: ["employee"] },
+  { id: "acc-amaya", employeeId: "emp-amaya", roles: ["employee"] },
+  { id: "acc-sahan", employeeId: "emp-sahan", roles: ["employee"] },
+  { id: "acc-chamath", employeeId: "emp-chamath", roles: ["employee", "department_head"] },
+  { id: "acc-nadeesha", employeeId: "emp-nadeesha", roles: ["employee", "hr"] },
+  { id: "acc-malsha", employeeId: "emp-malsha", roles: ["employee", "it_admin"] },
 ];
 
 const projects: Project[] = [
@@ -131,6 +207,7 @@ const projects: Project[] = [
     code: "ATL",
     name: "Atlas Mobile Banking",
     client: "Northwind Bank",
+    departmentId: "dep-engineering",
     managerId: "emp-ruwan",
     budgetHours: 2400,
     plannedToDateHours: 1520,
@@ -143,6 +220,7 @@ const projects: Project[] = [
     code: "NOV",
     name: "Nova Retail Platform",
     client: "Meridian Retail",
+    departmentId: "dep-engineering",
     managerId: "emp-ruwan",
     budgetHours: 1800,
     plannedToDateHours: 980,
@@ -155,6 +233,7 @@ const projects: Project[] = [
     code: "HBR",
     name: "Harbor Analytics",
     client: "Harbor Logistics",
+    departmentId: "dep-delivery",
     managerId: "emp-shalini",
     budgetHours: 900,
     plannedToDateHours: 610,
@@ -167,6 +246,7 @@ const projects: Project[] = [
     code: "INT",
     name: "Internal & Training",
     client: "Surge Global",
+    departmentId: "dep-delivery",
     managerId: "emp-shalini",
     budgetHours: 1000,
     plannedToDateHours: 600,
@@ -176,27 +256,147 @@ const projects: Project[] = [
   },
 ];
 
-const allocations: Allocation[] = [
-  { employeeId: "emp-kavindi", projectId: "prj-atlas", hoursPerWeek: 24 },
-  { employeeId: "emp-kavindi", projectId: "prj-harbor", hoursPerWeek: 12 },
-  { employeeId: "emp-kavindi", projectId: "prj-internal", hoursPerWeek: 4 },
-  { employeeId: "emp-dilan", projectId: "prj-atlas", hoursPerWeek: 36 },
-  { employeeId: "emp-dilan", projectId: "prj-internal", hoursPerWeek: 4 },
-  { employeeId: "emp-ishara", projectId: "prj-atlas", hoursPerWeek: 20 },
-  { employeeId: "emp-ishara", projectId: "prj-nova", hoursPerWeek: 16 },
-  { employeeId: "emp-ishara", projectId: "prj-internal", hoursPerWeek: 4 },
-  { employeeId: "emp-tharindu", projectId: "prj-atlas", hoursPerWeek: 24 },
-  { employeeId: "emp-tharindu", projectId: "prj-nova", hoursPerWeek: 20 },
-  { employeeId: "emp-tharindu", projectId: "prj-internal", hoursPerWeek: 4 },
-  { employeeId: "emp-amaya", projectId: "prj-nova", hoursPerWeek: 24 },
-  { employeeId: "emp-amaya", projectId: "prj-harbor", hoursPerWeek: 12 },
-  { employeeId: "emp-amaya", projectId: "prj-internal", hoursPerWeek: 4 },
-  { employeeId: "emp-sahan", projectId: "prj-nova", hoursPerWeek: 24 },
-  { employeeId: "emp-ruwan", projectId: "prj-atlas", hoursPerWeek: 16 },
-  { employeeId: "emp-ruwan", projectId: "prj-nova", hoursPerWeek: 16 },
-  { employeeId: "emp-ruwan", projectId: "prj-internal", hoursPerWeek: 8 },
-  { employeeId: "emp-shalini", projectId: "prj-harbor", hoursPerWeek: 16 },
-  { employeeId: "emp-shalini", projectId: "prj-internal", hoursPerWeek: 24 },
+/* ------------------------------------------------------------------ */
+/* Staffing (features 3 and 4)                                         */
+/* ------------------------------------------------------------------ */
+
+/** The head of the project's department made every assignment. */
+function assign(
+  id: string,
+  employeeId: string,
+  projectId: string,
+  hoursPerWeek: number,
+  projectRole: ProjectRole | null,
+): ProjectAssignment {
+  const departmentId = projects.find((p) => p.id === projectId)!.departmentId;
+  const assignedBy = departments.find((d) => d.id === departmentId)!.headId!;
+  return { id, employeeId, projectId, hoursPerWeek, projectRole, assignedBy, assignedAt: SETUP };
+}
+
+const assignments: ProjectAssignment[] = [
+  assign("asg-01", "emp-kavindi", "prj-atlas", 24, "developer"),
+  assign("asg-02", "emp-kavindi", "prj-harbor", 12, "developer"),
+  assign("asg-03", "emp-kavindi", "prj-internal", 4, null),
+  assign("asg-04", "emp-dilan", "prj-atlas", 36, "tech_lead"),
+  assign("asg-05", "emp-dilan", "prj-internal", 4, null),
+  assign("asg-06", "emp-ishara", "prj-atlas", 20, "qa_engineer"),
+  assign("asg-07", "emp-ishara", "prj-nova", 16, "qa_engineer"),
+  assign("asg-08", "emp-ishara", "prj-internal", 4, null),
+  assign("asg-09", "emp-tharindu", "prj-atlas", 24, "developer"),
+  assign("asg-10", "emp-tharindu", "prj-nova", 20, "developer"),
+  assign("asg-11", "emp-tharindu", "prj-internal", 4, null),
+  assign("asg-12", "emp-amaya", "prj-nova", 24, "designer"),
+  assign("asg-13", "emp-amaya", "prj-harbor", 12, "designer"),
+  assign("asg-14", "emp-amaya", "prj-internal", 4, null),
+  assign("asg-15", "emp-sahan", "prj-nova", 24, "data_engineer"),
+  // Project managers on their own projects: no project role.
+  assign("asg-16", "emp-ruwan", "prj-atlas", 16, null),
+  assign("asg-17", "emp-ruwan", "prj-nova", 16, null),
+  assign("asg-18", "emp-ruwan", "prj-internal", 8, null),
+  assign("asg-19", "emp-shalini", "prj-harbor", 16, null),
+  assign("asg-20", "emp-shalini", "prj-internal", 24, null),
+];
+
+/* ------------------------------------------------------------------ */
+/* Connector access (features 5 and 6)                                 */
+/* ------------------------------------------------------------------ */
+
+const accessRequests: ConnectorAccessRequest[] = [
+  {
+    id: "areq-01",
+    employeeId: "emp-dilan",
+    projectId: "prj-atlas",
+    connector: "github",
+    scope: "atlas-api",
+    justification: "Dilan reviews and merges Atlas API pull requests every day.",
+    status: "pending",
+    requestedBy: "emp-ruwan",
+    requestedAt: "2026-11-26T10:15",
+    decidedBy: null,
+    decidedAt: null,
+    decisionNote: "",
+  },
+  {
+    id: "areq-02",
+    employeeId: "emp-amaya",
+    projectId: "prj-harbor",
+    connector: "jira",
+    scope: "HBR",
+    justification: "Amaya picks up Harbor design tickets and should see them as suggestions.",
+    status: "pending",
+    requestedBy: "emp-shalini",
+    requestedAt: "2026-11-27T09:40",
+    decidedBy: null,
+    decidedAt: null,
+    decisionNote: "",
+  },
+  {
+    id: "areq-03",
+    employeeId: "emp-kavindi",
+    projectId: "prj-atlas",
+    connector: "jira",
+    scope: "ATL",
+    justification: "Kavindi works on Atlas Jira issues every day.",
+    status: "approved",
+    requestedBy: "emp-ruwan",
+    requestedAt: "2026-11-02T09:05",
+    decidedBy: "emp-malsha",
+    decidedAt: "2026-11-02T11:20",
+    decisionNote: "",
+  },
+  {
+    id: "areq-04",
+    employeeId: "emp-sahan",
+    projectId: "prj-nova",
+    connector: "github",
+    scope: "nova-data-pipelines",
+    justification: "Sahan commits to the Nova data pipelines repository.",
+    status: "rejected",
+    requestedBy: "emp-ruwan",
+    requestedAt: "2026-11-10T14:00",
+    decidedBy: "emp-malsha",
+    decidedAt: "2026-11-11T10:30",
+    decisionNote: "Contractors get repository access through the client's GitHub organisation.",
+  },
+];
+
+function grant(
+  id: string,
+  employeeId: string,
+  connector: ConnectorGrant["connector"],
+  scope: string,
+  projectId: string | null,
+  extra: Partial<ConnectorGrant> = {},
+): ConnectorGrant {
+  return {
+    id,
+    employeeId,
+    connector,
+    scope,
+    projectId,
+    requestId: null,
+    status: "active",
+    // IT grants access; nobody grants their own.
+    grantedBy: employeeId === "emp-malsha" ? "emp-shalini" : "emp-malsha",
+    grantedAt: SETUP,
+    revokedAt: null,
+    ...extra,
+  };
+}
+
+/**
+ * Every source that already produces suggestions in this data set has a
+ * grant, so gating suggestions by grant (feature 6) keeps the demo intact.
+ */
+const grants: ConnectorGrant[] = [
+  ...employees.map((e) => grant(`grt-${e.id.replace(/^emp-/, "")}-outlook`, e.id, "outlook", "", null)),
+  grant("grt-kavindi-jira-atl", "emp-kavindi", "jira", "ATL", "prj-atlas", {
+    requestId: "areq-03",
+    grantedAt: "2026-11-02T11:20",
+  }),
+  grant("grt-kavindi-jira-hbr", "emp-kavindi", "jira", "HBR", "prj-harbor"),
+  grant("grt-kavindi-github-mobile", "emp-kavindi", "github", "atlas-mobile", "prj-atlas"),
+  grant("grt-kavindi-github-api", "emp-kavindi", "github", "atlas-api", "prj-atlas"),
 ];
 
 const TASKS: Record<string, string[]> = {
@@ -212,11 +412,11 @@ function quarter(minutes: number): number {
 }
 
 /**
- * Generates a plausible, deterministic week of entries from allocations.
+ * Generates a plausible, deterministic week of entries from project assignments.
  * `drift` nudges daily totals so not every day is identical.
  */
 function generateWeek(employee: Employee, weekStart: string, drift: readonly number[]): TimeEntry[] {
-  const mine = allocations.filter((a) => a.employeeId === employee.id);
+  const mine = assignments.filter((a) => a.employeeId === employee.id);
   const entries: TimeEntry[] = [];
   const workingDays = weekDates(weekStart).filter((_, i) => employee.workPattern[i] > 0);
   workingDays.forEach((date, dayIdx) => {
@@ -860,10 +1060,13 @@ const audit: AuditEvent[] = [
 export function createSeedDatabase(): Database {
   // structuredClone guarantees each store gets an independent copy.
   return structuredClone({
+    departments,
     employees,
     accounts,
     projects,
-    allocations,
+    assignments,
+    accessRequests,
+    grants,
     suggestions: buildSuggestions(),
     entries: buildEntries(),
     timesheets: buildTimesheets(),
@@ -883,7 +1086,15 @@ export function createSeedDatabase(): Database {
   });
 }
 
-export const DEMO_PERSONA_ACCOUNT_IDS = ["acc-kavindi", "acc-ruwan", "acc-shalini"] as const;
+/** One persona per role, so every workstream can test with the demo sign-ins. */
+export const DEMO_PERSONA_ACCOUNT_IDS = [
+  "acc-kavindi",
+  "acc-ruwan",
+  "acc-shalini",
+  "acc-chamath",
+  "acc-nadeesha",
+  "acc-malsha",
+] as const;
 
 /** Shown on /demo. lib/auth/demo-credentials.ts only stores its scrypt hashes. */
 export const DEMO_PASSWORD = "surge-demo-2026";

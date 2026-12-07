@@ -6,7 +6,7 @@ import type { LeaveReviewView } from "@/lib/queries/views";
 import { formatTimestamp } from "@/lib/domain/dates";
 import { formatDays } from "@/lib/domain/format";
 import { LEAVE_PORTION_LABEL } from "@/lib/domain/leave";
-import { decideLeaveAction } from "@/lib/server/actions";
+import { decideLeaveAction } from "@/lib/server/actions/review";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";

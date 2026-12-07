@@ -1,0 +1,33 @@
+# Every pull request and every push to main must pass these checks.
+# Make them required in GitHub: Settings → Branches → main → Require status checks.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      # Generates Next.js route types (LayoutProps, PageProps) first: a fresh
+      # checkout has no .next folder, so tsc alone cannot find them.
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

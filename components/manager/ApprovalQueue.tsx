@@ -16,7 +16,7 @@ import {
 import type { QueueItem } from "@/lib/queries/views";
 import { compareDates, formatShortDate, formatTimestamp, parseISODate } from "@/lib/domain/dates";
 import { formatDays, formatHours } from "@/lib/domain/format";
-import { sendReminderAction } from "@/lib/server/actions";
+import { sendReminderAction } from "@/lib/server/actions/review";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/Feedback";

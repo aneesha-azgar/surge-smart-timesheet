@@ -6,23 +6,53 @@
  *   strings. Avoiding Date objects in the model keeps server and client
  *   rendering identical (no time-zone drift, no hydration mismatches).
  * - Durations are stored as whole minutes.
+ * - Timestamps are local "YYYY-MM-DDTHH:mm" strings.
+ * - Closed sets of values (roles, statuses, sources) live in ./enums.ts.
  */
+
+import type {
+  AccessRequestStatus,
+  ActivitySource,
+  EmployeeStatus,
+  EmploymentType,
+  GrantStatus,
+  ProjectRole,
+  Role,
+} from "./enums";
+
+export type {
+  AccessRequestStatus,
+  ActivitySource,
+  EmployeeStatus,
+  EmploymentType,
+  GrantStatus,
+  ProjectRole,
+  Role,
+} from "./enums";
 
 export type ISODate = string;
 export type LocalTime = string;
 
-export type Role = "employee" | "project_manager";
-
-export type EmploymentType = "permanent" | "contract";
+export interface Department {
+  id: string;
+  name: string;
+  /**
+   * Department head: assigns people to the department's projects (feature 3)
+   * and approves timesheets (feature 8).
+   */
+  headId: string | null;
+}
 
 export interface Employee {
   id: string;
   name: string;
-  /** Work email, used on the server to match a sign-in to this person. */
+  /** Work email. Unique; sign-in (feature 1) maps the identity to the employee by this address. */
   email: string;
   title: string;
-  department: string;
+  departmentId: string;
   employmentType: EmploymentType;
+  status: EmployeeStatus;
+  joinedOn: ISODate;
   /** Expected minutes per weekday, Monday (index 0) to Sunday (index 6). */
   workPattern: readonly [number, number, number, number, number, number, number];
   /** Reporting manager - approves leave (assumption, see docs). */
@@ -32,7 +62,8 @@ export interface Employee {
 export interface UserAccount {
   id: string;
   employeeId: string;
-  role: Role;
+  /** Always contains "employee"; other roles add responsibilities. */
+  roles: Role[];
 }
 
 export interface Project {
@@ -40,6 +71,8 @@ export interface Project {
   code: string;
   name: string;
   client: string;
+  /** Owning department: its head staffs the project (feature 3). */
+  departmentId: string;
   managerId: string;
   /** Total budgeted hours for the project. */
   budgetHours: number;
@@ -52,14 +85,62 @@ export interface Project {
   isInternal: boolean;
 }
 
-export interface Allocation {
+/**
+ * A person on a project. The department head creates it (feature 3); the
+ * project manager sets the project role (feature 4). Removing someone from a
+ * project deletes the record and writes an audit event.
+ */
+export interface ProjectAssignment {
+  id: string;
   employeeId: string;
   projectId: string;
   /** Planned hours per week on this project. */
   hoursPerWeek: number;
+  /** Null until the project manager sets it. */
+  projectRole: ProjectRole | null;
+  assignedBy: string;
+  assignedAt: string;
 }
 
-export type ActivitySource = "outlook" | "jira" | "github";
+/**
+ * A project manager's request for an employee to be connected to a source
+ * (feature 5), decided by IT (feature 6).
+ */
+export interface ConnectorAccessRequest {
+  id: string;
+  /** The employee who would be connected. */
+  employeeId: string;
+  /** The project the access is for; the requester manages it. */
+  projectId: string;
+  connector: ActivitySource;
+  /** Jira project key or GitHub repository; empty for the Outlook calendar. */
+  scope: string;
+  justification: string;
+  status: AccessRequestStatus;
+  requestedBy: string;
+  requestedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionNote: string;
+}
+
+/**
+ * Permission for a source to produce suggestions for one employee. Created
+ * when IT approves a request; seeded grants have no request.
+ */
+export interface ConnectorGrant {
+  id: string;
+  employeeId: string;
+  connector: ActivitySource;
+  scope: string;
+  /** Null for organisation-wide grants such as the Outlook calendar. */
+  projectId: string | null;
+  requestId: string | null;
+  status: GrantStatus;
+  grantedBy: string;
+  grantedAt: string;
+  revokedAt: string | null;
+}
 
 /** How a suggested duration was derived. */
 export type DurationBasis =
@@ -174,12 +255,62 @@ export interface AppNotification {
   read: boolean;
 }
 
+/**
+ * Every audit action, named `subject.verb` (past tense). Add new actions
+ * here so the whole team uses the same names.
+ */
+export type AuditAction =
+  | "suggestion.accepted"
+  | "suggestion.edited_and_accepted"
+  | "suggestion.rejected"
+  | "suggestion.marked_covered"
+  | "suggestion.undone"
+  | "entry.created"
+  | "entry.updated"
+  | "entry.deleted"
+  | "timesheet.submitted"
+  | "timesheet.approved"
+  | "timesheet.changes_requested"
+  | "leave.requested"
+  | "leave.withdrawn"
+  | "leave.approved"
+  | "leave.declined"
+  | "reminder.sent"
+  | "settings.source_enabled"
+  | "settings.source_disabled"
+  // Sprint 01
+  | "employee.created"
+  | "employee.updated"
+  | "employee.deactivated"
+  | "employee.reactivated"
+  | "assignment.created"
+  | "assignment.updated"
+  | "assignment.removed"
+  | "assignment.role_set"
+  | "access_request.created"
+  | "access_request.approved"
+  | "access_request.rejected"
+  | "access_request.cancelled"
+  | "grant.revoked";
+
+export type AuditSubjectType =
+  | "suggestion"
+  | "entry"
+  | "timesheet"
+  | "leave"
+  | "settings"
+  | "reminder"
+  | "employee"
+  | "assignment"
+  | "access_request"
+  | "grant";
+
 export interface AuditEvent {
   id: string;
   at: string;
   actorEmployeeId: string;
-  action: string;
-  subjectType: "suggestion" | "entry" | "timesheet" | "leave" | "settings" | "reminder";
+  action: AuditAction;
+  subjectType: AuditSubjectType;
   subjectId: string;
   summary: string;
 }
@@ -202,10 +333,13 @@ export interface WorkflowConfig {
 }
 
 export interface Database {
+  departments: Department[];
   employees: Employee[];
   accounts: UserAccount[];
   projects: Project[];
-  allocations: Allocation[];
+  assignments: ProjectAssignment[];
+  accessRequests: ConnectorAccessRequest[];
+  grants: ConnectorGrant[];
   suggestions: ActivitySuggestion[];
   entries: TimeEntry[];
   timesheets: WeeklyTimesheet[];
@@ -224,7 +358,8 @@ export interface SessionUser {
   employeeId: string;
   name: string;
   title: string;
-  role: Role;
+  /** Always contains "employee". */
+  roles: readonly Role[];
   isDemo: boolean;
 }
 

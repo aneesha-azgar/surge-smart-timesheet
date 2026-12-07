@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EyeOff, FlaskConical, GitBranch, ShieldCheck } from "lucide-react";
-import { getEmployeeWorkspace, getSessionUser, getWorkflowConfig } from "@/lib/server/dal";
+import { getEmployeeWorkspace, getSessionUser, getWorkflowConfig } from "@/lib/server/dal/workspace";
 import { Card, CardHeader, PageHeader } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SettingsPanel } from "@/components/employee/EmployeePages";
