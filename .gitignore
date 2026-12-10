@@ -41,3 +41,4 @@ yarn-error.log*
 next-env.d.ts
 # Do not ignore the example env file
 !.env.example
+/lib/generated/prisma
