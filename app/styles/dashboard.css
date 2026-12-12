@@ -28,6 +28,32 @@
   --color-chart-ink: #222222;
   --color-chart-plan: #b8b8b8;
   --color-chart-track: #eeeeee;
+  --color-chart-accent: #e91d27; /* Surge red: logged hours, drafts that need action */
+  --color-chart-accent-soft: #f4a5a9; /* light red: "with project managers" */
+  --color-chart-accent-tint: #fdecec; /* pale red: area under the trend line */
+
+  
+  /* Chart reveal animations (play once; motion-safe: skips them for "reduce motion") */
+  --animate-draw-donut: draw-donut 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-grow-x: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes draw-donut {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 
   /* Workbook radius-xl (large containers, dialogs) and radius-pill (chips) */
   --radius-panel: 12px;

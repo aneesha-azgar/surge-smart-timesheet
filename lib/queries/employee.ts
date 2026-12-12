@@ -1,5 +1,5 @@
 import { describeRoles } from "../domain/enums";
-import { addDays, daysBetweenInclusive, isoWeekNumber, weekDates } from "../domain/dates";
+import { addDays, daysBetweenInclusive, formatDayMonth, isoWeekNumber, weekDates } from "../domain/dates";
 import { dayAvailability } from "../domain/team";
 import { firstName } from "../domain/format";
 import { LEAVE_TYPE_LABEL, leaveBalances, leaveWorkingDays } from "../domain/leave";
@@ -217,5 +217,10 @@ export function buildEmployeeWorkspace(
       teamAwayDates,
     },
     enabledSources: { ...prefs },
+    trend: [4, 3, 2, 1, 0].map((weeksAgo) => {
+      const week = addDays(weekStart, -7 * weeksAgo);
+      const weekly = summariseWeek(employee, week, entriesInWeek(db.entries, employee.id, week), myLeave);
+      return { weekStart: week, label: formatDayMonth(week), loggedMinutes: weekly.recordedMinutes, expectedMinutes: weekly.expectedMinutes };
+    }),
   };
 }
