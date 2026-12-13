@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getDatabase } from "../data/store";
+import { ensureDatabaseLoaded, getDatabase } from "../data/store";
 import type { SessionUser } from "../domain/types";
 import { isAuthConfigured } from "./config";
 import { signInPath } from "./demo-mode";
@@ -46,13 +46,16 @@ function resolveSessionUser(accountId: string | null): SessionUser | null {
 
 /** For Server Actions: always checks the session again. */
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  return resolveSessionUser(await readAccountId());
+  const accountId = await readAccountId();
+  await ensureDatabaseLoaded();
+  return resolveSessionUser(accountId);
 }
 
 /** For pages: redirects to sign-in when there is no session. */
 export async function requireUser(): Promise<SessionUser> {
   const accountId = await readAccountIdForPage();
   if (!accountId) redirect(signInPath());
+  await ensureDatabaseLoaded();
   const user = resolveSessionUser(accountId);
   // Signed in, but the account has since been removed: say so on the login page.
   if (!user) redirect("/login?error=AccessDenied");
