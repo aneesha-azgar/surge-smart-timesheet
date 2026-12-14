@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// A department. Its head assigns people to its projects and approves timesheets.
+model Department {
+  id        String     @id
+  name      String
+  headId    String?
+  employees Employee[]
+  projects  Project[]
+}
+
+/// A person who works at Surge and fills in timesheets.
+model Employee {
+  id           String      @id
+  name         String
+  email        String      @unique
+  title        String
+  departmentId String
+  department   Department  @relation(fields: [departmentId], references: [id])
+  timesheets   Timesheet[]
+  entries      TimeEntry[]
+}
+
+/// A project that people log hours against.
+model Project {
+  id           String      @id
+  code         String
+  name         String
+  departmentId String
+  department   Department  @relation(fields: [departmentId], references: [id])
+  managerId    String
+  entries      TimeEntry[]
+}
+
+/// One employee's week. Status: draft | submitted | changes_requested | approved
+model Timesheet {
+  id           String          @id
+  employeeId   String
+  employee     Employee        @relation(fields: [employeeId], references: [id])
+  weekStart    DateTime        @db.Date
+  status       String          @default("draft")
+  submittedAt  DateTime?
+  employeeNote String          @db.Text
+  reviews      ProjectReview[]
+
+  @@unique([employeeId, weekStart])
+}
+
+/// A project manager's decision on their project's part of a timesheet.
+/// Status: pending | approved | changes_requested
+model ProjectReview {
+  id          Int       @id @default(autoincrement())
+  timesheetId String
+  timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  projectId   String
+  status      String    @default("pending")
+  reviewerId  String?
+  note        String    @db.Text
+  decidedAt   DateTime?
+
+  @@unique([timesheetId, projectId])
+}
+
+/// Hours worked on one project on one day. Minutes are whole numbers (450 = 7.5 h).
+model TimeEntry {
+  id         String   @id
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id])
+  date       DateTime @db.Date
+  minutes    Int
+  taskLabel  String
+  note       String   @db.Text
+  origin     String
+  source     String?
+}
+
