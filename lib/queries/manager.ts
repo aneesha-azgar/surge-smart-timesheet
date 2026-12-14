@@ -1,5 +1,5 @@
 import { describeRoles } from "../domain/enums";
-import { addDays, formatDateRange, formatWeekRange, rangesOverlap, weekDates } from "../domain/dates";
+import { addDays, formatDateRange, formatDayMonth, formatWeekRange, rangesOverlap, weekDates } from "../domain/dates";
 import { firstName, formatHours } from "../domain/format";
 import { LEAVE_TYPE_LABEL, leaveBalances, leaveWorkingDays } from "../domain/leave";
 import { projectProgress } from "../domain/projects";
@@ -321,6 +321,18 @@ export function buildManagerWorkspace(
       };
     });
 
+  /* ---------------- Weekly hours on these projects (submitted only) ---------------- */
+  const plannedPerWeek = db.assignments
+    .filter((a) => projectIds.includes(a.projectId))
+    .reduce((sum, a) => sum + a.hoursPerWeek * 60, 0);
+  const trend = [4, 3, 2, 1, 0].map((weeksAgo) => {
+    const week = addDays(previousWeek, -7 * weeksAgo);
+    const loggedMinutes = reportableEntries
+      .filter((e) => e.date >= week && e.date <= addDays(week, 6))
+      .reduce((sum, e) => sum + e.minutes, 0);
+    return { weekStart: week, label: formatDayMonth(week), loggedMinutes, expectedMinutes: plannedPerWeek };
+  });
+
   const thisWeek = availability[0]!;
   const todayStates = thisWeek.members.map((m) => m.days.find((d) => d.date === today)?.state);
 
@@ -349,6 +361,7 @@ export function buildManagerWorkspace(
       .filter((a) => a.actorEmployeeId === user.employeeId && /^(timesheet|leave)\.(approved|changes_requested|declined)$|^reminder\.sent$/.test(a.action))
       .slice(0, 8)
       .map((a) => ({ id: a.id, at: a.at, summary: a.summary, action: a.action })),
+    trend,
     hrFinalReview: db.workflow.hrFinalReview,
   };
 }

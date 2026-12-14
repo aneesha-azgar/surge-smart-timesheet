@@ -132,6 +132,8 @@ export interface EmployeeWorkspace {
     teamAwayDates: Record<ISODate, number>;
   };
   enabledSources: Record<ActivitySource, boolean>;
+  /** My last five weeks, oldest first, for the logged-vs-expected chart. */
+  trend: { weekStart: ISODate; label: string; loggedMinutes: number; expectedMinutes: number }[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -282,6 +284,8 @@ export interface ManagerWorkspace {
     rows: { employeeId: string; name: string; perProject: Record<string, number>; total: number; status: TimesheetStatus | "not_submitted" }[];
   };
   recentDecisions: { id: string; at: string; summary: string; action: string }[];
+  /** The last five weeks on these projects, oldest first, for the logged-vs-planned chart. */
+  trend: { weekStart: ISODate; label: string; loggedMinutes: number; expectedMinutes: number }[];
   hrFinalReview: boolean;
 }
 

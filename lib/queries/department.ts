@@ -1,5 +1,5 @@
 import { describeRoles } from "../domain/enums";
-import { addDays, formatWeekRange } from "../domain/dates";
+import { addDays, formatDayMonth, formatWeekRange } from "../domain/dates";
 import { firstName } from "../domain/format";
 import { projectProgress } from "../domain/projects";
 import { leaveOnDate } from "../domain/timesheet";
@@ -56,7 +56,17 @@ export interface DepartmentWorkspace {
     approved: number;
     awayToday: number;
     notOnAProject: number;
+    /** Submitted timesheets for the week before the review week, for the "vs last week" note. */
+    submittedLastWeek: number;
+    /** Hours from submitted timesheets in the review week (drafts stay private). */
+    loggedMinutes: number;
+    /** What everyone's work pattern expects in a week. */
+    expectedMinutes: number;
+    /** Things the head should act on: drafts or missing timesheets, plus people not on a project. */
+    needsAction: number;
   };
+  /** The last five weeks, oldest first, for the logged-vs-planned chart. */
+  trend: { weekStart: ISODate; label: string; loggedMinutes: number; expectedMinutes: number }[];
   timesheets: DepartmentTimesheetRow[];
   away: { employeeId: string; name: string; state: "away" | "requested" }[];
   /** Feature 3: people in the department with no project assignment. */
@@ -149,6 +159,26 @@ export function buildDepartmentWorkspace(
     teamSize: new Set(db.assignments.filter((a) => a.projectId === p.id).map((a) => a.employeeId)).size,
   }));
 
+    /* ---------------- Weekly totals (submitted hours only) ---------------- */
+  const timesheetFor = (employeeId: string, week: ISODate) =>
+    db.timesheets.find((t) => t.employeeId === employeeId && t.weekStart === week);
+  const isSubmitted = (employeeId: string, week: ISODate) => {
+    const ts = timesheetFor(employeeId, week);
+    return Boolean(ts && ts.status !== "draft");
+  };
+  const loggedInWeek = (week: ISODate) =>
+    members
+      .filter((m) => isSubmitted(m.id, week))
+      .reduce(
+        (sum, m) => sum + db.entries.filter((e) => inWeek(e, m.id, week)).reduce((s, e) => s + e.minutes, 0),
+        0,
+      );
+  const expectedPerWeek = timesheets.reduce((sum, t) => sum + t.expectedMinutes, 0);
+  const trend: DepartmentWorkspace["trend"] = [4, 3, 2, 1, 0].map((weeksAgo) => {
+    const week = addDays(reviewWeek, -7 * weeksAgo);
+    return { weekStart: week, label: formatDayMonth(week), loggedMinutes: loggedInWeek(week), expectedMinutes: expectedPerWeek };
+  });
+  const lastWeek = addDays(reviewWeek, -7);
   const me = db.employees.find((e) => e.id === user.employeeId);
   const count = (...codes: DepartmentTimesheetRow["statusCode"][]) =>
     timesheets.filter((t) => codes.includes(t.statusCode)).length;
@@ -175,7 +205,12 @@ export function buildDepartmentWorkspace(
       approved: count("approved"),
       awayToday: away.length,
       notOnAProject: unassigned.length,
+      submittedLastWeek: members.filter((m) => isSubmitted(m.id, lastWeek)).length,
+      loggedMinutes: loggedInWeek(reviewWeek),
+      expectedMinutes: expectedPerWeek,
+      needsAction: count("draft", "not_started") + unassigned.length,
     },
+    trend,
     timesheets,
     away,
     unassigned,
