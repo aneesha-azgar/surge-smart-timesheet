@@ -41,6 +41,11 @@ export function ensureDatabaseLoaded(): Promise<void> {
       }
       db.timesheets = loaded.timesheets;
       db.entries = loaded.entries;
+      // New ids must continue after the highest one already in MySQL, so they never clash.
+      const highest = loaded.entries
+        .map((e) => Number(/-(\d+)$/.exec(e.id)?.[1] ?? 0))
+        .reduce((max, n) => Math.max(max, n), 0);
+      db.sequence = Math.max(db.sequence, highest);
       console.log(`Loaded ${loaded.timesheets.length} timesheets and ${loaded.entries.length} time entries from Azure MySQL.`);
     } catch (error) {
       console.error("Could not load timesheets from Azure MySQL, so the demo data is used instead.", error);
