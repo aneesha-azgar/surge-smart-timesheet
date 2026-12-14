@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { hasRole } from "@/lib/auth/permissions";
 import { getEmployeeWorkspace, getManagerWorkspace, getSessionUser } from "@/lib/server/dal/workspace";
 import { getDepartmentWorkspace } from "@/lib/server/dal/department";
+import { getPeopleDirectory } from "@/lib/server/dal/people";
+import { getAccessRequests } from "@/lib/server/dal/access";
+import { HrDashboard } from "@/components/people/HrDashboard";
+import { ItDashboard } from "@/components/access/ItDashboard";
 import { DepartmentDashboard } from "@/components/department/DepartmentDashboard";
 import { EmployeeDashboard } from "@/components/employee/EmployeeDashboard";
 import { ManagerDashboard } from "@/components/manager/ManagerDashboard";
@@ -24,5 +28,14 @@ export default async function DashboardPage() {
     const workspace = await getDepartmentWorkspace();
     if (workspace) return <DepartmentDashboard data={workspace} />;
   }
+  if (hasRole(user, "hr")) {
+    const people = await getPeopleDirectory();
+    if (people) return <HrDashboard people={people} me={await getEmployeeWorkspace()} />;
+  }
+  if (hasRole(user, "it_admin")) {
+    const access = await getAccessRequests();
+    if (access) return <ItDashboard access={access} me={await getEmployeeWorkspace()} />;
+  }
+
   return <EmployeeDashboard data={await getEmployeeWorkspace()} />;
 }
